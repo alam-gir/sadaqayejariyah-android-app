@@ -16,10 +16,11 @@ lifecycleViewmodelNav3 = "2.10.0"
 room = "2.6.1"
 hilt = "2.51.1"
 datastore = "1.0.0"
-postgresql = "42.7.2"
-awsSdkS3 = "1.1.25"
 adhan = "1.2.1"
 composeMarkdown = "0.4.1"
+coil = "2.6.0"
+accompanistPermissions = "0.34.0"
+playServicesLocation = "21.3.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
@@ -52,10 +53,11 @@ hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt"
 hilt-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
 hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version = "1.2.0" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
-postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
-aws-sdk-s3 = { module = "aws.sdk.kotlin:s3", version.ref = "awsSdkS3" }
 adhan = { module = "com.batoulapps.adhan:adhan", version.ref = "adhan" }
 compose-markdown = { module = "com.github.jeziellago:compose-markdown", version.ref = "composeMarkdown" }
+coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
+accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }
+play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }

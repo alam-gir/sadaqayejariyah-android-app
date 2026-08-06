@@ -1,0 +1,206 @@
+package com.example.sadaqayejariyah.ui.tasbih
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.sadaqayejariyah.core.localization.Lang
+import com.example.sadaqayejariyah.core.localization.LocalAppStrings
+import com.example.sadaqayejariyah.core.localization.LocalLang
+import com.example.sadaqayejariyah.core.util.VibrationHelper
+import com.example.sadaqayejariyah.data.repository.StreakEvent
+import com.example.sadaqayejariyah.ui.components.MosqueSkylineBackground
+
+@Composable
+fun TasbihCounterScreen(
+    onBack: () -> Unit,
+    viewModel: TasbihCounterViewModel = hiltViewModel(),
+) {
+    val strings = LocalAppStrings.current
+    val lang = LocalLang.current
+    val state by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    var showMenu by remember { mutableStateOf(false) }
+    var showEdit by remember { mutableStateOf(false) }
+    var showResetConfirm by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.streakEventFlow.collect { event ->
+            when (event) {
+                StreakEvent.Recovered -> snackbarHostState.showSnackbar(strings.tasbih.streakRecovered)
+                StreakEvent.RecoveryStarted -> snackbarHostState.showSnackbar(strings.tasbih.streakBonusDesc)
+                else -> {}
+            }
+        }
+    }
+
+    val item = state.item ?: return
+    val title = if (lang == Lang.BN) item.titleBn else item.titleEn
+    val translation = if (lang == Lang.BN) item.translationBn else item.translationEn
+
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+            MosqueSkylineBackground(modifier = Modifier.fillMaxWidth().height(160.dp))
+            Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+                Spacer(Modifier.height(12.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    RoundIconButton(Icons.Filled.ArrowBack, onBack)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RoundIconButton(Icons.Filled.Edit) { showEdit = true }
+                        Box {
+                            RoundIconButton(Icons.Filled.MoreVert) { showMenu = true }
+                            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                                DropdownMenuItem(text = { Text(strings.common.delete) }, onClick = { showMenu = false; showDeleteConfirm = true })
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    if (!item.arabicText.isNullOrBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(item.arabicText, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
+                    }
+                    if (!translation.isNullOrBlank()) {
+                        Text(translation, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Spacer(Modifier.height(20.dp))
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
+                        MiniStat(Icons.Filled.BarChart, strings.tasbih.totalCount, state.total.toString(), Modifier.weight(1f))
+                        MiniStat(Icons.Filled.CalendarMonth, strings.tasbih.todaysCount, state.today.toString(), Modifier.weight(1f))
+                        MiniStat(Icons.Filled.TrackChanges, strings.tasbih.dailyGoal, item.dailyTarget.toString(), Modifier.weight(1f))
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(strings.tasbih.goalProgress, fontWeight = FontWeight.Medium)
+                            val pct = ((state.total.toFloat() / item.lifetimeTarget.coerceAtLeast(1)) * 100).toInt()
+                            Text("$pct%", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        LinearProgressIndicator(
+                            progress = { (state.total.toFloat() / item.lifetimeTarget.coerceAtLeast(1)).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text("${state.total} / ${item.lifetimeTarget}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Spacer(Modifier.height(28.dp))
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier
+                            .size(230.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .padding(14.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                            .clickable {
+                                viewModel.increment()
+                                VibrationHelper.tick(context)
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Filled.TouchApp, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f))
+                            Text(state.today.toString(), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+                            Text(strings.tasbih.tapToCount, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(strings.tasbih.tapAnywhere, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(24.dp))
+                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column {
+                                Text(strings.tasbih.adjustCount, fontWeight = FontWeight.Medium)
+                                Text(strings.tasbih.adjustCountDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            OutlinedButton(onClick = { showResetConfirm = true }) {
+                                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.tasbih.resetToday)
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            IconButton(onClick = { viewModel.manualSet(state.today - 1) }) { Icon(Icons.Filled.Remove, contentDescription = null) }
+                            Text(state.today.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            IconButton(onClick = { viewModel.manualSet(state.today + 1) }) { Icon(Icons.Filled.Add, contentDescription = null) }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+
+    if (showEdit) {
+        CreateZikrSheet(onDismiss = { showEdit = false }, editing = item)
+    }
+
+    if (showResetConfirm) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirm = false },
+            title = { Text(strings.tasbih.resetConfirmTitle) },
+            text = { Text(strings.tasbih.resetConfirmDesc) },
+            confirmButton = { TextButton(onClick = { viewModel.resetToday(); showResetConfirm = false }) { Text(strings.common.confirm, color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { showResetConfirm = false }) { Text(strings.common.cancel) } }
+        )
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(strings.tasbih.editZikr) },
+            text = { Text(strings.tasbih.deleteZikrConfirm) },
+            confirmButton = { TextButton(onClick = { viewModel.deleteItem(onBack) }) { Text(strings.common.delete, color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { showDeleteConfirm = false }) { Text(strings.common.cancel) } }
+        )
+    }
+}
+
+@Composable
+private fun RoundIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { Icon(icon, contentDescription = null) }
+}
+
+@Composable
+private fun MiniStat(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    }
+}

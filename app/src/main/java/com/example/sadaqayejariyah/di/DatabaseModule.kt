@@ -3,8 +3,7 @@ package com.example.sadaqayejariyah.di
 import android.content.Context
 import androidx.room.Room
 import com.example.sadaqayejariyah.data.local.AppDatabase
-import com.example.sadaqayejariyah.data.local.dao.ZikrDao
-import com.example.sadaqayejariyah.data.local.dao.ZikrSessionDao
+import com.example.sadaqayejariyah.data.local.dao.*
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,13 +25,13 @@ object DatabaseModule {
         ).build()
     }
 
-    @Provides
-    fun provideZikrDao(db: AppDatabase): ZikrDao {
-        return db.zikrDao()
-    }
-
-    @Provides
-    fun provideZikrSessionDao(db: AppDatabase): ZikrSessionDao {
-        return db.zikrSessionDao()
-    }
+    @Provides fun provideUserDao(db: AppDatabase): UserDao = db.userDao()
+    @Provides fun provideZikrDao(db: AppDatabase): ZikrDao = db.zikrDao()
+    @Provides fun provideZikrSessionDao(db: AppDatabase): ZikrSessionDao = db.zikrSessionDao()
+    @Provides fun provideStreakDao(db: AppDatabase): StreakDao = db.streakDao()
+    @Provides fun provideCompetitionDao(db: AppDatabase): CompetitionDao = db.competitionDao()
+    @Provides fun provideBlogDao(db: AppDatabase): BlogDao = db.blogDao()
+    @Provides fun provideDonationDao(db: AppDatabase): DonationDao = db.donationDao()
+    @Provides fun provideNotificationDao(db: AppDatabase): NotificationDao = db.notificationDao()
+    @Provides fun provideAppConfigDao(db: AppDatabase): AppConfigDao = db.appConfigDao()
 }

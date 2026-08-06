@@ -1,20 +1,29 @@
 package com.example.sadaqayejariyah.data.local.dao
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
+import androidx.room.*
 import com.example.sadaqayejariyah.data.local.entity.ZikrItem
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ZikrDao {
-    @Query("SELECT * FROM zikr_items")
-    fun getAllZikrItems(): Flow<List<ZikrItem>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertZikrItem(item: ZikrItem): Long
+    @Query("SELECT * FROM zikr_items ORDER BY sortOrder ASC, id ASC")
+    fun observeAll(): Flow<List<ZikrItem>>
 
     @Query("SELECT * FROM zikr_items WHERE id = :id")
-    suspend fun getZikrItemById(id: Long): ZikrItem?
+    suspend fun getById(id: Long): ZikrItem?
+
+    @Query("SELECT * FROM zikr_items WHERE id = :id")
+    fun observeById(id: Long): Flow<ZikrItem?>
+
+    @Query("SELECT COUNT(*) FROM zikr_items")
+    suspend fun count(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(item: ZikrItem): Long
+
+    @Update
+    suspend fun update(item: ZikrItem)
+
+    @Delete
+    suspend fun delete(item: ZikrItem)
 }

@@ -7,9 +7,16 @@ import androidx.room.PrimaryKey
 data class ZikrItem(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-    val title: String,
+    val ownerUserId: Long? = null, // null = guest/local device profile
+    val titleEn: String,
+    val titleBn: String,
     val arabicText: String? = null,
-    val translation: String? = null,
+    val translationEn: String? = null,
+    val translationBn: String? = null,
     val isCustom: Boolean = false,
-    val dailyTarget: Int = 0
+    val dailyTarget: Int = 100,
+    val lifetimeTarget: Int = 100000,
+    val colorKey: String = "green", // green | gold | amber | teal
+    val sortOrder: Int = 0,
+    val createdAt: Long = System.currentTimeMillis(),
 )

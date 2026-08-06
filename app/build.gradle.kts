@@ -98,15 +98,18 @@ dependencies {
   // DataStore
   implementation(libs.datastore.preferences)
 
-  // PostgreSQL (JDBC)
-  implementation(libs.postgresql)
-
-  // Cloudflare R2 (AWS SDK S3)
-  implementation(libs.aws.sdk.s3)
-
   // Adhan (Prayer Times)
   implementation(libs.adhan)
 
-  // Markdown
+  // Markdown (blog / rich text rendering)
   implementation(libs.compose.markdown)
+
+  // Image loading
+  implementation(libs.coil.compose)
+
+  // Runtime permissions (location, notifications)
+  implementation(libs.accompanist.permissions)
+
+  // Location (GPS auto-detect for prayer times / Qibla)
+  implementation(libs.play.services.location)
 }

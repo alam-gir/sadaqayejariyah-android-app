@@ -1,72 +1,98 @@
 package com.example.sadaqayejariyah.ui.onboarding
 
+import android.Manifest
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.sadaqayejariyah.core.localization.Lang
+import com.example.sadaqayejariyah.core.localization.LocalAppStrings
+import com.example.sadaqayejariyah.ui.components.MosqueSkylineBackground
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalPermissionsApi::class)
 @Composable
 fun OnboardingScreen(
-    onFinish: () -> Unit
+    onFinish: () -> Unit,
+    viewModel: OnboardingViewModel = hiltViewModel()
 ) {
+    val strings = LocalAppStrings.current
+    val uiState by viewModel.uiState.collectAsState()
     val pagerState = rememberPagerState(pageCount = { 5 })
     val scope = rememberCoroutineScope()
+    val locationPermission = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (pagerState.currentPage > 0) {
-                    TextButton(onClick = { 
-                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } 
-                    }) {
-                        Text("Back")
-                    }
-                } else {
-                    Spacer(modifier = Modifier.width(64.dp))
-                }
-
-                // Page Indicators
-                Row(horizontalArrangement = Arrangement.Center) {
-                    repeat(5) { iteration ->
-                        val color = if (pagerState.currentPage == iteration) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    repeat(5) { i ->
                         Box(
                             modifier = Modifier
                                 .padding(4.dp)
                                 .clip(CircleShape)
-                                .background(color)
-                                .size(8.dp)
+                                .background(
+                                    if (pagerState.currentPage == i) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                                )
+                                .width(if (pagerState.currentPage == i) 22.dp else 8.dp)
+                                .height(8.dp)
                         )
                     }
                 }
-
-                if (pagerState.currentPage < 4) {
-                    Button(onClick = { 
-                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } 
-                    }) {
-                        Text("Next")
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (pagerState.currentPage > 0) {
+                        TextButton(onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } }) {
+                            Text(strings.common.back)
+                        }
+                    } else {
+                        TextButton(onClick = { viewModel.skipOnboarding(); onFinish() }) {
+                            Text(strings.onboarding.skipSetup, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
-                } else {
-                    Button(onClick = onFinish) {
-                        Text("Done")
+
+                    if (pagerState.currentPage < 4) {
+                        Button(
+                            onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
+                            shape = RoundedCornerShape(50),
+                            contentPadding = PaddingValues(horizontal = 32.dp, vertical = 14.dp)
+                        ) { Text(strings.common.next) }
+                    } else {
+                        Button(
+                            onClick = { viewModel.completeOnboarding(); onFinish() },
+                            shape = RoundedCornerShape(50),
+                            contentPadding = PaddingValues(horizontal = 32.dp, vertical = 14.dp)
+                        ) { Text(strings.onboarding.getStarted) }
                     }
                 }
             }
@@ -74,115 +100,198 @@ fun OnboardingScreen(
     ) { innerPadding ->
         HorizontalPager(
             state = pagerState,
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            userScrollEnabled = false,
+        ) { page ->
+            when (page) {
+                0 -> LanguageStep(uiState.language, viewModel::setLanguage)
+                1 -> LocationStep(
+                    uiState = uiState,
+                    onQueryChange = viewModel::onCitySearchQueryChange,
+                    onSelectCity = viewModel::selectCity,
+                    onDetect = {
+                        if (locationPermission.status.isGranted) viewModel.detectLocation()
+                        else locationPermission.launchPermissionRequest()
+                    }
+                )
+                2 -> MadhabStep(uiState.madhab, viewModel::setMadhab)
+                3 -> AdhanToneStep(uiState.adhanTone, viewModel::setAdhanTone)
+                4 -> DoneStep()
+            }
+        }
+    }
+
+    // If permission just got granted, kick off detection.
+    LaunchedEffect(locationPermission.status.isGranted) {
+        if (locationPermission.status.isGranted && uiState.cityName.isBlank() && !uiState.isDetectingLocation) {
+            // Wait for explicit tap — avoid surprising auto-fetch before user opts in.
+        }
+    }
+}
+
+@Composable
+private fun StepScaffold(
+    title: String,
+    description: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        MosqueSkylineBackground(modifier = Modifier.fillMaxWidth().height(180.dp).align(Alignment.TopCenter))
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-        ) { page ->
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = 28.dp)
+                .padding(top = 100.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(8.dp))
+            Text(description, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(32.dp))
+            content()
+        }
+    }
+}
+
+@Composable
+private fun LanguageStep(selected: Lang, onSelect: (Lang) -> Unit) {
+    val strings = LocalAppStrings.current
+    StepScaffold(strings.onboarding.stepLanguageTitle, strings.onboarding.stepLanguageDesc) {
+        SelectionCard("English", selected == Lang.EN, Icons.Filled.Language) { onSelect(Lang.EN) }
+        Spacer(Modifier.height(12.dp))
+        SelectionCard("বাংলা", selected == Lang.BN, Icons.Filled.Language) { onSelect(Lang.BN) }
+    }
+}
+
+@Composable
+private fun LocationStep(
+    uiState: OnboardingUiState,
+    onQueryChange: (String) -> Unit,
+    onSelectCity: (com.example.sadaqayejariyah.core.util.GeoResult) -> Unit,
+    onDetect: () -> Unit,
+) {
+    val strings = LocalAppStrings.current
+    StepScaffold(strings.onboarding.stepLocationTitle, strings.onboarding.stepLocationDesc) {
+        OutlinedTextField(
+            value = uiState.citySearchQuery,
+            onValueChange = onQueryChange,
+            placeholder = { Text(strings.onboarding.stepLocationSearchHint) },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            singleLine = true,
+        )
+        if (uiState.citySearchResults.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Card(shape = RoundedCornerShape(16.dp)) {
+                LazyColumn(modifier = Modifier.heightIn(max = 200.dp)) {
+                    items(uiState.citySearchResults) { result ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSelectCity(result) }
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Filled.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(12.dp))
+                            Text(result.cityName)
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        OutlinedButton(
+            onClick = onDetect,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(50),
+        ) {
+            if (uiState.isDetectingLocation) {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(strings.onboarding.stepLocationDetecting)
+            } else {
+                Icon(Icons.Filled.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(strings.onboarding.stepLocationAutoDetect)
+            }
+        }
+        if (uiState.cityName.isNotBlank()) {
+            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(uiState.cityName, fontWeight = FontWeight.Medium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MadhabStep(selected: String, onSelect: (String) -> Unit) {
+    val strings = LocalAppStrings.current
+    StepScaffold(strings.onboarding.stepMadhabTitle, strings.onboarding.stepMadhabDesc) {
+        SelectionCard(strings.onboarding.madhabHanafi, selected == "hanafi", Icons.Filled.AccountBalance) { onSelect("hanafi") }
+        Spacer(Modifier.height(12.dp))
+        SelectionCard(strings.onboarding.madhabShafi, selected == "shafi", Icons.Filled.AccountBalance) { onSelect("shafi") }
+    }
+}
+
+@Composable
+private fun AdhanToneStep(selected: String, onSelect: (String) -> Unit) {
+    val strings = LocalAppStrings.current
+    val options = listOf("default" to "Default Adhan", "makkah" to "Makkah Adhan", "madina" to "Madina Adhan", "silent" to "Silent (vibrate only)")
+    StepScaffold(strings.onboarding.stepAdhanTitle, strings.onboarding.stepAdhanDesc) {
+        options.forEach { (key, label) ->
+            SelectionCard(label, selected == key, Icons.Filled.NotificationsActive) { onSelect(key) }
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+@Composable
+private fun DoneStep() {
+    val strings = LocalAppStrings.current
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
+            Box(
+                modifier = Modifier.size(120.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
             ) {
-                when (page) {
-                    0 -> OnboardingPage("Language", "Select your preferred language (EN/BN)", page)
-                    1 -> OnboardingPage("Location", "Set your city for accurate prayer times", page)
-                    2 -> OnboardingPage("Madhab", "Choose your Madhab (Hanafi / Shafi)", page)
-                    3 -> OnboardingPage("Adhan Tone", "Select your preferred Adhan notification", page)
-                    4 -> OnboardingPage("Ready", "You're all set! Click Done to start.", page)
-                }
+                Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
             }
+            Spacer(Modifier.height(24.dp))
+            Text(strings.onboarding.stepDoneTitle, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text(strings.onboarding.stepDoneDesc, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
 }
 
 @Composable
-fun OnboardingPage(title: String, description: String, pageIndex: Int) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 32.dp)
-        )
-
-        when (pageIndex) {
-            0 -> {
-                var selected by remember { mutableStateOf("English") }
-                SelectionCard("English", selected == "English") { selected = "English" }
-                Spacer(modifier = Modifier.height(12.dp))
-                SelectionCard("বাংলা", selected == "বাংলা") { selected = "বাংলা" }
-            }
-            1 -> {
-                OutlinedTextField(
-                    value = "",
-                    onValueChange = {},
-                    placeholder = { Text("Search city (e.g. Dhaka)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = { }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Auto Detect Location")
-                }
-            }
-            2 -> {
-                var selected by remember { mutableStateOf("Hanafi") }
-                SelectionCard("Hanafi", selected == "Hanafi") { selected = "Hanafi" }
-                Spacer(modifier = Modifier.height(12.dp))
-                SelectionCard("Shafi / Maliki / Hanbali", selected == "Shafi / Maliki / Hanbali") { selected = "Shafi / Maliki / Hanbali" }
-            }
-            3 -> {
-                var selected by remember { mutableStateOf("Default Tone") }
-                SelectionCard("Default Tone", selected == "Default Tone") { selected = "Default Tone" }
-                Spacer(modifier = Modifier.height(12.dp))
-                SelectionCard("Silent Notification", selected == "Silent Notification") { selected = "Silent Notification" }
-            }
-            4 -> {
-                Icon(
-                    imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = "Success",
-                    modifier = Modifier.size(100.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun SelectionCard(text: String, isSelected: Boolean, onClick: () -> Unit) {
+private fun SelectionCard(text: String, isSelected: Boolean, icon: ImageVector, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
         ),
+        border = if (isSelected) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
         onClick = onClick
     ) {
         Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RadioButton(selected = isSelected, onClick = null)
-            Spacer(modifier = Modifier.width(16.dp))
+            Icon(icon, contentDescription = null, tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(16.dp))
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleMedium,
-                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
+            if (isSelected) Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
     }
 }
