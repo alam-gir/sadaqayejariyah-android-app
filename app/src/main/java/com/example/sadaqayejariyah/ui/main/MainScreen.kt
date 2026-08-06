@@ -55,7 +55,7 @@ fun MainScreen(
                 0 -> HomeScreen()
                 1 -> TasbihScreen()
                 2 -> QiblaCompassScreen()
-                3 -> SettingsScreen(onLogoutClick = { /* Handle logout */ })
+                3 -> SettingsScreen(onBack = { })
             }
         }
     }
