@@ -78,6 +78,17 @@ class CompetitionRepository @Inject constructor(
     fun observePendingCorrections(competitionId: Long) = dao.observePendingCorrections(competitionId)
     fun observeUserCorrections(competitionId: Long, userId: Long) = dao.observeUserCorrections(competitionId, userId)
 
+    /** Directly sets a user's submission count for today (admin manual adjustment). */
+    suspend fun adjustSubmissionForToday(competitionId: Long, userId: Long, newCount: Int) {
+        val today = todayEpochDay()
+        val existing = dao.getSubmissionForDay(competitionId, userId, today)
+        if (existing != null) {
+            dao.updateSubmission(existing.copy(count = newCount.coerceAtLeast(0)))
+        } else {
+            dao.insertSubmission(CompetitionSubmissionEntity(competitionId = competitionId, userId = userId, epochDay = today, count = newCount.coerceAtLeast(0)))
+        }
+    }
+
     suspend fun requestCorrection(competitionId: Long, userId: Long, type: String, amount: Int, reason: String) {
         dao.insertCorrection(
             CompetitionCorrectionEntity(competitionId = competitionId, userId = userId, type = type, amount = amount, reason = reason)
