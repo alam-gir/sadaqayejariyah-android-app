@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import com.example.sadaqayejariyah.data.repository.PreferencesRepository
 import com.example.sadaqayejariyah.data.repository.SeedDataRepository
 import com.example.sadaqayejariyah.notification.NotificationHelper
+import com.example.sadaqayejariyah.notification.PrayerAlarmScheduler
 import com.example.sadaqayejariyah.theme.SadaqayeJariyahTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -27,6 +28,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var seedDataRepository: SeedDataRepository
 
+    @Inject
+    lateinit var prayerAlarmScheduler: PrayerAlarmScheduler
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -34,6 +38,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             LaunchedEffect(Unit) {
                 seedDataRepository.seedIfNeeded()
+                prayerAlarmScheduler.scheduleNext(this@MainActivity)
             }
             val isOnboardingCompleted by preferencesRepository.isOnboardingCompleted.collectAsState(initial = null)
             val lang by preferencesRepository.language.collectAsState(initial = com.example.sadaqayejariyah.core.localization.Lang.EN)

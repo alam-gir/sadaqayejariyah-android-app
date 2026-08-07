@@ -27,6 +27,7 @@ fun AdminDashboardScreen(
     onOpenDonations: () -> Unit,
     onOpenUsers: () -> Unit,
     onOpenAnalytics: () -> Unit,
+    onOpenAppConfig: () -> Unit,
 ) {
     val strings = LocalAppStrings.current
 
@@ -52,6 +53,8 @@ fun AdminDashboardScreen(
                 DashboardCard(Icons.Filled.Groups, strings.admin.users, strings.admin.usersDesc, onOpenUsers)
                 Spacer(Modifier.height(14.dp))
                 DashboardCard(Icons.Filled.BarChart, strings.admin.analytics, strings.admin.analyticsDesc, onOpenAnalytics)
+                Spacer(Modifier.height(14.dp))
+                DashboardCard(Icons.Filled.SystemUpdate, "App Version Control", "Force-update settings for old app versions", onOpenAppConfig)
             }
         }
     }

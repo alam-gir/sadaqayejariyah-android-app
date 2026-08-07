@@ -7,6 +7,7 @@ import com.example.sadaqayejariyah.core.util.GeoResult
 import com.example.sadaqayejariyah.core.util.LocationHelper
 import com.example.sadaqayejariyah.data.repository.LocationPref
 import com.example.sadaqayejariyah.data.repository.PreferencesRepository
+import com.example.sadaqayejariyah.notification.PrayerAlarmScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,7 @@ data class PrayerSettingsUiState(
 class PrayerSettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val preferencesRepository: PreferencesRepository,
+    private val alarmScheduler: PrayerAlarmScheduler,
 ) : ViewModel() {
 
     val uiState = combine(
@@ -57,10 +59,10 @@ class PrayerSettingsViewModel @Inject constructor(
     private val _isDetecting = MutableStateFlow(false)
     val isDetecting: StateFlow<Boolean> = _isDetecting.asStateFlow()
 
-    fun setMadhab(value: String) = viewModelScope.launch { preferencesRepository.setMadhab(value) }
-    fun setCalculationMethod(value: String) = viewModelScope.launch { preferencesRepository.setCalculationMethod(value) }
+    fun setMadhab(value: String) = viewModelScope.launch { preferencesRepository.setMadhab(value); rescheduleAlarms() }
+    fun setCalculationMethod(value: String) = viewModelScope.launch { preferencesRepository.setCalculationMethod(value); rescheduleAlarms() }
     fun setAdhanTone(value: String) = viewModelScope.launch { preferencesRepository.setAdhanTone(value) }
-    fun setNotificationsEnabled(value: Boolean) = viewModelScope.launch { preferencesRepository.setPrayerNotificationsEnabled(value) }
+    fun setNotificationsEnabled(value: Boolean) = viewModelScope.launch { preferencesRepository.setPrayerNotificationsEnabled(value); rescheduleAlarms() }
 
     fun onCitySearchQueryChange(query: String) {
         _citySearchQuery.value = query
@@ -69,7 +71,7 @@ class PrayerSettingsViewModel @Inject constructor(
     }
 
     fun selectCity(result: GeoResult) {
-        viewModelScope.launch { preferencesRepository.setLocation(LocationPref(result.cityName, result.latitude, result.longitude)) }
+        viewModelScope.launch { preferencesRepository.setLocation(LocationPref(result.cityName, result.latitude, result.longitude)); rescheduleAlarms() }
         _citySearchResults.value = emptyList()
         _citySearchQuery.value = ""
     }
@@ -79,5 +81,10 @@ class PrayerSettingsViewModel @Inject constructor(
         val result = LocationHelper.getCurrentLocation(context)
         if (result != null) preferencesRepository.setLocation(LocationPref(result.cityName, result.latitude, result.longitude))
         _isDetecting.value = false
+        rescheduleAlarms()
+    }
+
+    private suspend fun rescheduleAlarms() {
+        alarmScheduler.scheduleNext(context)
     }
 }
