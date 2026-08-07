@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.example.sadaqayejariyah.core.localization.AppStrings
@@ -51,6 +52,7 @@ import com.example.sadaqayejariyah.ui.components.QuickActionCard
 import com.example.sadaqayejariyah.ui.components.SectionHeader
 import com.example.sadaqayejariyah.ui.components.StatusPill
 import com.example.sadaqayejariyah.ui.components.TasbihGlyph
+import com.example.sadaqayejariyah.ui.components.AutoSizeText
 import com.example.sadaqayejariyah.ui.components.UserAvatar
 import com.example.sadaqayejariyah.ui.prayer.PrayerUiState
 import com.example.sadaqayejariyah.ui.prayer.PrayerViewModel
@@ -119,7 +121,10 @@ fun HomeScreen(
         Spacer(Modifier.height(16.dp))
 
         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max).padding(vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 DateColumn(Icons.Filled.CalendarMonth, formatGregorian(today, lang), Modifier.weight(1f))
                 VerticalDivider()
                 DateColumn(Icons.Filled.CalendarMonth, formatBangla(today, lang), Modifier.weight(1f), tint = BrandGold)
@@ -222,20 +227,25 @@ fun HomeScreen(
 
 @Composable
 private fun VerticalDivider() {
-    Box(modifier = Modifier.width(1.dp).height(44.dp).background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)))
+    Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)))
 }
 
 @Composable
 private fun DateColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, value: String, modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.primary) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = modifier.padding(horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         Spacer(Modifier.height(6.dp))
-        Text(
-            value,
+        AutoSizeText(
+            text = value,
+            modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
+            minFontSize = 10.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
