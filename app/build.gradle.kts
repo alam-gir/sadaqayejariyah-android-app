@@ -107,9 +107,6 @@ dependencies {
   // Image loading
   implementation(libs.coil.compose)
 
-  // Runtime permissions (location, notifications)
-  implementation(libs.accompanist.permissions)
-
   // Location (GPS auto-detect for prayer times / Qibla)
   implementation(libs.play.services.location)
 }

@@ -1,6 +1,9 @@
 package com.example.sadaqayejariyah.ui.prayer
 
 import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,19 +21,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.data.repository.CalculationMethodOptions
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
 import com.batoulapps.adhan.Prayer
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-@OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PrayerTimesScreen(
     onBack: () -> Unit,
@@ -116,23 +118,24 @@ private fun PrayerRow(label: String, time: String, isCurrent: Boolean, isNext: B
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PrayerSettingsSheet(settings: PrayerSettingsUiState, viewModel: PrayerSettingsViewModel, onDismiss: () -> Unit) {
     val strings = LocalAppStrings.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val locationPermission = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
+    val context = LocalContext.current
+    var hasLocationPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val locationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        hasLocationPermission = granted
+        if (granted) viewModel.detectLocation()
+    }
     val query by viewModel.citySearchQuery.collectAsState()
     val results by viewModel.citySearchResults.collectAsState()
     val isDetecting by viewModel.isDetecting.collectAsState()
-    var pendingLocationDetect by remember { mutableStateOf(false) }
-
-    LaunchedEffect(locationPermission.status.isGranted) {
-        if (pendingLocationDetect && locationPermission.status.isGranted) {
-            pendingLocationDetect = false
-            viewModel.detectLocation()
-        }
-    }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.padding(20.dp).padding(bottom = 32.dp)) {
@@ -163,11 +166,8 @@ private fun PrayerSettingsSheet(settings: PrayerSettingsUiState, viewModel: Pray
             }
             OutlinedButton(
                 onClick = {
-                    if (locationPermission.status.isGranted) viewModel.detectLocation()
-                    else {
-                        pendingLocationDetect = true
-                        locationPermission.launchPermissionRequest()
-                    }
+                    if (hasLocationPermission) viewModel.detectLocation()
+                    else locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                 },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             ) {

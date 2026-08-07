@@ -1,6 +1,9 @@
 package com.example.sadaqayejariyah.ui.onboarding
 
 import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -20,19 +23,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.sadaqayejariyah.core.localization.Lang
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.ui.components.MosqueSkylineBackground
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun OnboardingScreen(
     onFinish: () -> Unit,
@@ -42,15 +44,15 @@ fun OnboardingScreen(
     val uiState by viewModel.uiState.collectAsState()
     val pagerState = rememberPagerState(pageCount = { 5 })
     val scope = rememberCoroutineScope()
-    val locationPermission = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
-    var pendingLocationDetect by remember { mutableStateOf(false) }
-
-    // Permission grant/denial resolves asynchronously — fire the actual detection once granted.
-    LaunchedEffect(locationPermission.status.isGranted) {
-        if (pendingLocationDetect && locationPermission.status.isGranted) {
-            pendingLocationDetect = false
-            viewModel.detectLocation()
-        }
+    val context = LocalContext.current
+    var hasLocationPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val locationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        hasLocationPermission = granted
+        if (granted) viewModel.detectLocation()
     }
 
     Scaffold(
@@ -120,11 +122,8 @@ fun OnboardingScreen(
                         onQueryChange = viewModel::onCitySearchQueryChange,
                         onSelectCity = viewModel::selectCity,
                         onDetect = {
-                            if (locationPermission.status.isGranted) viewModel.detectLocation()
-                            else {
-                                pendingLocationDetect = true
-                                locationPermission.launchPermissionRequest()
-                            }
+                            if (hasLocationPermission) viewModel.detectLocation()
+                            else locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                         }
                     )
                     2 -> MadhabStep(uiState.madhab, viewModel::setMadhab)
