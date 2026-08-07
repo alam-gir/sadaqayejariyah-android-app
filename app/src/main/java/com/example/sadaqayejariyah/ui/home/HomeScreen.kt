@@ -2,6 +2,7 @@ package com.example.sadaqayejariyah.ui.home
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,11 +27,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.example.sadaqayejariyah.R
 import com.example.sadaqayejariyah.core.localization.AppStrings
 import com.example.sadaqayejariyah.core.localization.Lang
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
@@ -260,9 +264,15 @@ private fun PrayerHeroCard(state: PrayerUiState, strings: AppStrings, onClick: (
             .clip(RoundedCornerShape(28.dp))
             .background(Brush.verticalGradient(listOf(BrandGreen, BrandGreenDark)))
             .clickable(onClick = onClick)
-            .padding(20.dp)
     ) {
-        Column {
+        Image(
+            painter = painterResource(R.drawable.prayer_widget_card),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize(),
+            contentScale = ContentScale.Crop,
+            alpha = 0.9f,
+        )
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
                     Text(strings.home.currentPrayer, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.75f))
@@ -275,13 +285,46 @@ private fun PrayerHeroCard(state: PrayerUiState, strings: AppStrings, onClick: (
                         Text(state.cityName, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f))
                     }
                 }
-                Box(modifier = Modifier.size(120.dp), contentAlignment = Alignment.Center) {
-                    CountdownRing(fraction = remainingFraction(state))
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(strings.home.nextPrayer, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.8f))
-                        Text(prayerLabel(state.nextPrayer, strings.prayer), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text(formatDuration(state.remainingMillis), style = MaterialTheme.typography.labelMedium, color = BrandGold)
-                        Text(strings.home.remaining, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f))
+                Box(modifier = Modifier.size(136.dp), contentAlignment = Alignment.Center) {
+                    CountdownRing(fraction = remainingFraction(state), size = 136.dp)
+                    Column(
+                        modifier = Modifier.widthIn(max = 84.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        AutoSizeText(
+                            text = strings.home.nextPrayer,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.8f),
+                            maxLines = 1,
+                            minFontSize = 7.sp,
+                        )
+                        AutoSizeText(
+                            text = prayerLabel(state.nextPrayer, strings.prayer),
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            maxLines = 1,
+                            minFontSize = 9.sp,
+                            textAlign = TextAlign.Center,
+                        )
+                        AutoSizeText(
+                            text = formatDuration(state.remainingMillis),
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = BrandGold,
+                            maxLines = 1,
+                            minFontSize = 8.sp,
+                            textAlign = TextAlign.Center,
+                        )
+                        AutoSizeText(
+                            text = strings.home.remaining,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.7f),
+                            maxLines = 1,
+                            minFontSize = 7.sp,
+                        )
                     }
                 }
             }
@@ -329,9 +372,9 @@ private fun remainingFraction(state: PrayerUiState): Float {
 }
 
 @Composable
-private fun CountdownRing(fraction: Float) {
-    Canvas(modifier = Modifier.size(88.dp)) {
-        val stroke = 8.dp.toPx()
+private fun CountdownRing(fraction: Float, size: androidx.compose.ui.unit.Dp = 88.dp) {
+    Canvas(modifier = Modifier.size(size)) {
+        val stroke = 7.dp.toPx()
         drawArc(
             color = Color.White.copy(alpha = 0.25f),
             startAngle = -90f, sweepAngle = 360f, useCenter = false,
