@@ -24,6 +24,7 @@ data class PrayerUiState(
     val cityName: String = "",
     val times: PrayerTimes? = null,
     val currentPrayer: Prayer = Prayer.NONE,
+    val currentPrayerTime: Date? = null,
     val nextPrayer: Prayer = Prayer.NONE,
     val nextPrayerTime: Date? = null,
     val remainingMillis: Long = 0,
@@ -56,7 +57,17 @@ class PrayerViewModel @Inject constructor(
             madhab = madhabFrom(madhabStr),
             calculationMethod = calculationMethodFrom(calcStr),
         )
-        val current = prayerTimesRepository.currentPrayer(times, now)
+        val rawCurrent = prayerTimesRepository.currentPrayer(times, now)
+        // Before today's Fajr, adhan reports Prayer.NONE — conventionally that window still
+        // "belongs" to yesterday's Isha, so resolve it against yesterday's times instead of
+        // showing a blank current prayer.
+        val (current, currentTime) = if (rawCurrent == Prayer.NONE) {
+            val yesterday = Date(now.time - 24L * 60 * 60 * 1000)
+            val yesterdayTimes = prayerTimesRepository.getPrayerTimes(location.latitude, location.longitude, yesterday, madhabFrom(madhabStr), calculationMethodFrom(calcStr))
+            Prayer.ISHA to yesterdayTimes.isha
+        } else {
+            rawCurrent to timeForPrayer(times, rawCurrent)
+        }
         val next = prayerTimesRepository.nextPrayer(times, now)
         val nextTime = prayerTimesRepository.timeFor(times, next) ?: run {
             // next day's Fajr if we're past Isha
@@ -67,6 +78,7 @@ class PrayerViewModel @Inject constructor(
             cityName = location.cityName,
             times = times,
             currentPrayer = current,
+            currentPrayerTime = currentTime,
             nextPrayer = next,
             nextPrayerTime = nextTime,
             remainingMillis = (nextTime.time - now.time).coerceAtLeast(0),

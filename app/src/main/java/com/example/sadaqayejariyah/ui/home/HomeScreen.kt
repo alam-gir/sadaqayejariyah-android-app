@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -274,11 +273,9 @@ private fun PrayerHeroCard(state: PrayerUiState, strings: AppStrings, onClick: (
             .background(Brush.verticalGradient(listOf(BrandGreen, BrandGreenDark)))
             .clickable(onClick = onClick)
     ) {
-        SubtleSkylineBackground(modifier = Modifier.matchParentSize())
-
         Column(
-            modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // ---- Top row: current prayer (65%) | next-prayer countdown card (35%) ----
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -300,12 +297,12 @@ private fun PrayerHeroCard(state: PrayerUiState, strings: AppStrings, onClick: (
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        times?.let { formatTime(timeForPrayer(it, state.currentPrayer)) } ?: "--:--",
+                        formatTime(state.currentPrayerTime),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White,
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
@@ -316,20 +313,18 @@ private fun PrayerHeroCard(state: PrayerUiState, strings: AppStrings, onClick: (
                 NextPrayerCard(state, strings, modifier = Modifier.weight(0.35f))
             }
 
-            // ---- Middle: today's five prayers, equal spacing ----
+            // ---- Middle: Fajr / Dhuhr / Isha at a glance ----
             if (times != null) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     val rows = listOf(
                         Triple(Prayer.FAJR, strings.prayer.fajr, Icons.Filled.NightsStay),
                         Triple(Prayer.DHUHR, strings.prayer.dhuhr, Icons.Filled.WbSunny),
-                        Triple(Prayer.ASR, strings.prayer.asr, Icons.Filled.LightMode),
-                        Triple(Prayer.MAGHRIB, strings.prayer.maghrib, Icons.Filled.WbTwilight),
                         Triple(Prayer.ISHA, strings.prayer.isha, Icons.Filled.DarkMode),
                     )
                     rows.forEach { (prayer, label, icon) ->
                         val prayerTime = timeForPrayer(times, prayer)
                         val status = when {
-                            prayer == state.currentPrayer -> PrayerRowStatus.CURRENT
+                            prayerTime != null && state.currentPrayerTime != null && prayerTime.time == state.currentPrayerTime.time -> PrayerRowStatus.CURRENT
                             prayerTime != null && prayerTime.before(state.now) -> PrayerRowStatus.COMPLETED
                             else -> PrayerRowStatus.UPCOMING
                         }
@@ -344,7 +339,7 @@ private fun PrayerHeroCard(state: PrayerUiState, strings: AppStrings, onClick: (
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color.White)
-                    .padding(vertical = 14.dp),
+                    .padding(vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -487,90 +482,6 @@ private fun PrayerListItem(
             fontWeight = if (status == PrayerRowStatus.CURRENT) FontWeight.Bold else FontWeight.Medium,
             color = if (status == PrayerRowStatus.CURRENT) BrandGold else Color.White,
         )
-    }
-}
-
-/**
- * A very quiet skyline "wallpaper" — small domes of varying height, a couple of thin minarets,
- * soft hill undulation, a few stars and a slim crescent. Fixed layout (no randomness) so it never
- * jitters as the card recomposes every second; opacity is low enough to never fight the text on top.
- */
-@Composable
-private fun SubtleSkylineBackground(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val lineColor = Color.White.copy(alpha = 0.09f)
-        val baseline = h * 0.86f
-
-        // soft hill undulation along the bottom edge
-        val hillPath = androidx.compose.ui.graphics.Path().apply {
-            moveTo(0f, h)
-            lineTo(0f, baseline + h * 0.03f)
-            cubicTo(w * 0.15f, baseline - h * 0.02f, w * 0.30f, baseline + h * 0.04f, w * 0.5f, baseline)
-            cubicTo(w * 0.68f, baseline - h * 0.03f, w * 0.82f, baseline + h * 0.03f, w, baseline - h * 0.01f)
-            lineTo(w, h)
-            close()
-        }
-        drawPath(hillPath, color = lineColor)
-
-        // small domes of varying height/width spread across the full width
-        val domeSpecs = listOf(
-            0.06f to 0.5f, 0.15f to 0.8f, 0.24f to 0.6f, 0.33f to 1.0f, 0.41f to 0.65f,
-            0.50f to 0.85f, 0.58f to 0.55f, 0.67f to 0.95f, 0.76f to 0.6f, 0.85f to 0.75f, 0.94f to 0.5f,
-        )
-        domeSpecs.forEach { (xFrac, heightFrac) ->
-            val domeW = w * 0.075f
-            val domeH = h * 0.16f * heightFrac
-            val cx = w * xFrac
-            drawArc(
-                color = lineColor,
-                startAngle = 180f,
-                sweepAngle = 180f,
-                useCenter = true,
-                topLeft = Offset(cx - domeW / 2, baseline - domeH),
-                size = androidx.compose.ui.geometry.Size(domeW, domeH),
-            )
-        }
-
-        // a few thin minarets
-        val minaretXs = listOf(0.20f, 0.45f, 0.71f)
-        minaretXs.forEach { xFrac ->
-            val minaretH = h * 0.30f
-            val cx = w * xFrac
-            drawRect(lineColor, topLeft = Offset(cx - w * 0.004f, baseline - minaretH), size = androidx.compose.ui.geometry.Size(w * 0.008f, minaretH))
-            drawCircle(lineColor, radius = w * 0.008f, center = Offset(cx, baseline - minaretH))
-        }
-
-        // tiny stars scattered in the upper band
-        val starPositions = listOf(
-            0.10f to 0.15f, 0.22f to 0.28f, 0.38f to 0.12f, 0.55f to 0.22f,
-            0.63f to 0.10f, 0.80f to 0.18f, 0.90f to 0.30f,
-        )
-        starPositions.forEach { (xFrac, yFrac) ->
-            drawCircle(lineColor, radius = w * 0.003f, center = Offset(w * xFrac, h * yFrac))
-        }
-
-        // slim crescent, tucked in the upper-right away from the card's text.
-        // Built via path subtraction (not a blend-mode "punch") so it renders correctly
-        // regardless of what's behind it.
-        val crescentCenter = Offset(w * 0.92f, h * 0.14f)
-        val crescentR = w * 0.028f
-        val outerMoon = androidx.compose.ui.graphics.Path().apply {
-            addOval(androidx.compose.ui.geometry.Rect(center = crescentCenter, radius = crescentR))
-        }
-        val innerCut = androidx.compose.ui.graphics.Path().apply {
-            addOval(
-                androidx.compose.ui.geometry.Rect(
-                    center = Offset(crescentCenter.x + crescentR * 0.45f, crescentCenter.y - crescentR * 0.15f),
-                    radius = crescentR * 0.85f,
-                )
-            )
-        }
-        val crescentPath = androidx.compose.ui.graphics.Path().apply {
-            op(outerMoon, innerCut, androidx.compose.ui.graphics.PathOperation.Difference)
-        }
-        drawPath(crescentPath, color = lineColor)
     }
 }
 
