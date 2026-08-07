@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 
 /**
@@ -30,11 +31,13 @@ fun AutoSizeText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     style: TextStyle = LocalTextStyle.current,
+    fontSize: TextUnit = TextUnit.Unspecified,
     maxLines: Int = 1,
     minFontSize: TextUnit = 10.sp,
     textAlign: TextAlign? = null,
 ) {
-    var fontSize by remember(text, style) { mutableStateOf(style.fontSize) }
+    val startSize = if (fontSize.isSpecified) fontSize else style.fontSize
+    var currentFontSize by remember(text, style, fontSize) { mutableStateOf(startSize) }
 
     Text(
         text = text,
@@ -42,14 +45,14 @@ fun AutoSizeText(
         color = color,
         fontWeight = fontWeight,
         style = style,
-        fontSize = fontSize,
+        fontSize = currentFontSize,
         maxLines = maxLines,
         softWrap = true,
         overflow = TextOverflow.Clip,
         textAlign = textAlign,
         onTextLayout = { result ->
-            if (result.hasVisualOverflow && fontSize > minFontSize) {
-                fontSize = (fontSize.value - 1).sp
+            if (result.hasVisualOverflow && currentFontSize > minFontSize) {
+                currentFontSize = (currentFontSize.value - 1).sp
             }
         },
     )

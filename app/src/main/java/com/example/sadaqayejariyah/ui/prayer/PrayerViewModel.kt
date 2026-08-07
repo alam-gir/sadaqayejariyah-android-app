@@ -92,3 +92,21 @@ fun formatDuration(millis: Long): String {
     val s = totalSeconds % 60
     return "%02d:%02d:%02d".format(h, m, s)
 }
+
+/** Compact "3h 15m" style countdown — easier to scan at a glance than HH:MM:SS. */
+fun formatDurationShort(millis: Long): String {
+    val totalMinutes = (millis / 60000).coerceAtLeast(0)
+    val h = totalMinutes / 60
+    val m = totalMinutes % 60
+    return if (h > 0) "${h}h ${m}m" else "${m}m"
+}
+
+fun timeForPrayer(times: PrayerTimes, prayer: Prayer): Date? = when (prayer) {
+    Prayer.FAJR -> times.fajr
+    Prayer.SUNRISE -> times.sunrise
+    Prayer.DHUHR -> times.dhuhr
+    Prayer.ASR -> times.asr
+    Prayer.MAGHRIB -> times.maghrib
+    Prayer.ISHA -> times.isha
+    else -> null
+}
