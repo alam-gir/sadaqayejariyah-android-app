@@ -16,6 +16,7 @@ import com.example.sadaqayejariyah.data.repository.SeedDataRepository
 import com.example.sadaqayejariyah.notification.NotificationHelper
 import com.example.sadaqayejariyah.notification.PrayerAlarmScheduler
 import com.example.sadaqayejariyah.theme.SadaqayeJariyahTheme
+import com.example.sadaqayejariyah.ui.update.ForceUpdateGate
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -52,7 +53,9 @@ class MainActivity : ComponentActivity() {
 
             SadaqayeJariyahTheme(lang = lang, themeMode = themeMode) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    MainNavigation(startDestination = startDest)
+                    ForceUpdateGate {
+                        MainNavigation(startDestination = startDest)
+                    }
                 }
             }
         }
