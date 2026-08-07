@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -14,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -37,6 +39,7 @@ fun TasbihCounterScreen(
     var showEdit by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showAdjustDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
@@ -134,26 +137,20 @@ fun TasbihCounterScreen(
                 Spacer(Modifier.height(24.dp))
                 Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Column {
-                                Text(strings.tasbih.adjustCount, fontWeight = FontWeight.Medium)
-                                Text(strings.tasbih.adjustCountDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            OutlinedButton(onClick = { showResetConfirm = true }) {
+                        Text(strings.tasbih.adjustCount, fontWeight = FontWeight.Medium)
+                        Text(strings.tasbih.adjustCountDesc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(12.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedButton(onClick = { showResetConfirm = true }, modifier = Modifier.weight(1f)) {
                                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(strings.tasbih.resetToday)
                             }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            IconButton(onClick = { viewModel.manualSet(state.today - 1) }) { Icon(Icons.Filled.Remove, contentDescription = null) }
-                            Text(state.today.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            IconButton(onClick = { viewModel.manualSet(state.today + 1) }) { Icon(Icons.Filled.Add, contentDescription = null) }
+                            Button(onClick = { showAdjustDialog = true }, modifier = Modifier.weight(1f)) {
+                                Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.tasbih.adjustAction)
+                            }
                         }
                     }
                 }
@@ -176,6 +173,50 @@ fun TasbihCounterScreen(
         )
     }
 
+    if (showAdjustDialog) {
+        var isAdd by remember { mutableStateOf(true) }
+        var amountText by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showAdjustDialog = false },
+            title = { Text(strings.tasbih.adjustDialogTitle) },
+            text = {
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        SegmentToggle(strings.tasbih.addAmount, selected = isAdd, modifier = Modifier.weight(1f)) { isAdd = true }
+                        SegmentToggle(strings.tasbih.removeAmount, selected = !isAdd, modifier = Modifier.weight(1f)) { isAdd = false }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    OutlinedTextField(
+                        value = amountText,
+                        onValueChange = { amountText = it.filter(Char::isDigit) },
+                        label = { Text(strings.tasbih.amountHint) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val amount = amountText.toIntOrNull() ?: 0
+                    if (amount > 0) {
+                        val delta = if (isAdd) amount else -amount
+                        viewModel.manualSet(state.today + delta)
+                    }
+                    showAdjustDialog = false
+                }) { Text(strings.common.confirm) }
+            },
+            dismissButton = { TextButton(onClick = { showAdjustDialog = false }) { Text(strings.common.cancel) } }
+        )
+    }
+
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
@@ -193,6 +234,24 @@ private fun RoundIconButton(icon: androidx.compose.ui.graphics.vector.ImageVecto
         modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) { Icon(icon, contentDescription = null) }
+}
+
+@Composable
+private fun SegmentToggle(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Medium,
+        )
+    }
 }
 
 @Composable

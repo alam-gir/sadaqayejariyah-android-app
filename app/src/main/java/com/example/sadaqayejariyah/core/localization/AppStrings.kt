@@ -224,6 +224,11 @@ data class TasbihStrings(
     val streakRecovered: String,
     val deleteZikrConfirm: String,
     val editZikr: String,
+    val adjustAction: String,
+    val adjustDialogTitle: String,
+    val addAmount: String,
+    val removeAmount: String,
+    val amountHint: String,
 )
 
 data class BlogStrings(
@@ -585,7 +590,9 @@ val EnStrings = AppStrings(
         streakBonusTitle = "Streak Recovery Available",
         streakBonusDesc = "Do 100 dhikr in the next 3 days to recover your streak.",
         streakRecovered = "Streak recovered! Keep it going.",
-        deleteZikrConfirm = "Delete this dhikr and all its history?", editZikr = "Edit Dhikr"
+        deleteZikrConfirm = "Delete this dhikr and all its history?", editZikr = "Edit Dhikr",
+        adjustAction = "Adjust", adjustDialogTitle = "Adjust Count",
+        addAmount = "Add", removeAmount = "Remove", amountHint = "Enter amount"
     ),
     blog = BlogStrings(
         title = "Blogs", subtitle = "Read, reflect and grow.", categoryAll = "All",
@@ -810,7 +817,9 @@ val BnStrings = AppStrings(
         streakBonusTitle = "স্ট্রিক পুনরুদ্ধার সুযোগ",
         streakBonusDesc = "আপনার স্ট্রিক পুনরুদ্ধার করতে পরবর্তী ৩ দিনে ১০০ জিকির করুন।",
         streakRecovered = "স্ট্রিক পুনরুদ্ধার হয়েছে! চালিয়ে যান।",
-        deleteZikrConfirm = "এই জিকির এবং এর সমস্ত ইতিহাস মুছে ফেলবেন?", editZikr = "জিকির সম্পাদনা করুন"
+        deleteZikrConfirm = "এই জিকির এবং এর সমস্ত ইতিহাস মুছে ফেলবেন?", editZikr = "জিকির সম্পাদনা করুন",
+        adjustAction = "সামঞ্জস্য", adjustDialogTitle = "গণনা সামঞ্জস্য করুন",
+        addAmount = "যোগ করুন", removeAmount = "বাদ দিন", amountHint = "পরিমাণ লিখুন"
     ),
     blog = BlogStrings(
         title = "ব্লগ", subtitle = "পড়ুন, ভাবুন এবং বেড়ে উঠুন।", categoryAll = "সব",
