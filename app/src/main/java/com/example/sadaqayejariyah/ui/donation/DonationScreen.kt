@@ -55,7 +55,7 @@ fun DonationScreen(onBack: () -> Unit, viewModel: DonationViewModel = hiltViewMo
                     if (state.settings.bannerImageUri != null) {
                         AsyncImage(model = state.settings.bannerImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {
-                        MosqueFallbackImage(modifier = Modifier.fillMaxSize(), padding = 16.dp)
+                        MosqueFallbackImage(modifier = Modifier.fillMaxSize())
                     }
                     Column(modifier = Modifier.padding(16.dp).align(Alignment.BottomStart)) {
                         Icon(Icons.Filled.VolunteerActivism, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

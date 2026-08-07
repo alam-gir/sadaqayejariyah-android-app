@@ -105,7 +105,7 @@ private fun BlogCard(post: BlogPostEntity, lang: Lang, strings: com.example.sada
                 if (post.coverImageUri != null) {
                     AsyncImage(model = post.coverImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
-                    MosqueFallbackImage(modifier = Modifier.fillMaxSize(), padding = 10.dp)
+                    MosqueFallbackImage(modifier = Modifier.fillMaxSize())
                 }
             }
             Spacer(Modifier.width(14.dp))

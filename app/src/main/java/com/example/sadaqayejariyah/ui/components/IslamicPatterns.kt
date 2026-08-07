@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -21,22 +22,27 @@ import com.example.sadaqayejariyah.R
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Mosque skyline illustration used as decorative header art across Home, Profile, Tasbih, etc. */
+/**
+ * Faint corner watermark used as decorative header art across Home, Profile, Tasbih, etc.
+ * Deliberately quiet — a whisper of texture behind the real content, never competing with it.
+ */
 @Composable
 fun MosqueSkylineBackground(
     modifier: Modifier = Modifier,
-    alpha: Float = 1f,
-    alignment: Alignment = Alignment.TopCenter,
-    contentScale: ContentScale = ContentScale.FillWidth,
+    alpha: Float = 0.10f,
 ) {
-    Image(
-        painter = painterResource(R.drawable.mosque_skyline),
-        contentDescription = null,
-        modifier = modifier,
-        alignment = alignment,
-        contentScale = contentScale,
-        alpha = alpha,
-    )
+    Box(modifier = modifier) {
+        Image(
+            painter = painterResource(R.drawable.mosque_skyline),
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxHeight(0.95f)
+                .align(Alignment.BottomEnd),
+            alignment = Alignment.BottomEnd,
+            contentScale = ContentScale.FillHeight,
+            alpha = alpha,
+        )
+    }
 }
 
 /**
@@ -48,7 +54,7 @@ fun MosqueSkylineBackground(
 fun MosqueFallbackImage(
     modifier: Modifier = Modifier,
     backgroundColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    padding: androidx.compose.ui.unit.Dp = 14.dp,
+    padding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     Box(
         modifier = modifier.background(backgroundColor),
@@ -58,7 +64,7 @@ fun MosqueFallbackImage(
             painter = painterResource(R.drawable.mosque_skyline),
             contentDescription = null,
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentScale = ContentScale.Fit,
+            contentScale = ContentScale.Crop,
         )
     }
 }

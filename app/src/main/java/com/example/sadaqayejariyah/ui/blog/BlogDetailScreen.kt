@@ -47,7 +47,7 @@ fun BlogDetailScreen(
                 if (post.coverImageUri != null) {
                     AsyncImage(model = post.coverImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
-                    MosqueFallbackImage(modifier = Modifier.fillMaxSize(), padding = 28.dp)
+                    MosqueFallbackImage(modifier = Modifier.fillMaxSize())
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp).statusBarsPaddingCompat(),
@@ -101,7 +101,7 @@ fun BlogDetailScreen(
                                     if (related.coverImageUri != null) {
                                         AsyncImage(model = related.coverImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                     } else {
-                                        MosqueFallbackImage(modifier = Modifier.fillMaxSize(), padding = 8.dp)
+                                        MosqueFallbackImage(modifier = Modifier.fillMaxSize())
                                     }
                                 }
                                 Spacer(Modifier.height(6.dp))
