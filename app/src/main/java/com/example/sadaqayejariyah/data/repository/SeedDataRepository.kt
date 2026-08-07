@@ -21,8 +21,11 @@ class SeedDataRepository @Inject constructor(
     private val appConfigDao: AppConfigDao,
 ) {
     companion object {
-        const val DEMO_ADMIN_PHONE = "1700000000"
+        // Local number as typed in the login screen with the default +880 (Bangladesh) country selected.
+        const val DEMO_ADMIN_LOCAL_PHONE = "1700000000"
         const val DEMO_ADMIN_PASSWORD = "admin123"
+        // Full phone as stored in the DB — must match AuthRepository's dialCode+localNumber convention.
+        const val DEMO_ADMIN_FULL_PHONE = "+880$DEMO_ADMIN_LOCAL_PHONE"
     }
 
     suspend fun seedIfNeeded() {
@@ -35,11 +38,11 @@ class SeedDataRepository @Inject constructor(
     }
 
     private suspend fun seedAdmin() {
-        if (userDao.findByPhone(DEMO_ADMIN_PHONE) == null) {
+        if (userDao.findByPhone(DEMO_ADMIN_FULL_PHONE) == null) {
             userDao.insert(
                 UserEntity(
                     name = "Admin",
-                    phone = DEMO_ADMIN_PHONE,
+                    phone = DEMO_ADMIN_FULL_PHONE,
                     countryCode = "+880",
                     countryIso = "BD",
                     passwordHash = PasswordHasher.hash(DEMO_ADMIN_PASSWORD),

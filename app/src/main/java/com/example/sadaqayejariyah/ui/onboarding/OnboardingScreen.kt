@@ -98,33 +98,34 @@ fun OnboardingScreen(
             }
         }
     ) { innerPadding ->
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
-            userScrollEnabled = false,
-        ) { page ->
-            when (page) {
-                0 -> LanguageStep(uiState.language, viewModel::setLanguage)
-                1 -> LocationStep(
-                    uiState = uiState,
-                    onQueryChange = viewModel::onCitySearchQueryChange,
-                    onSelectCity = viewModel::selectCity,
-                    onDetect = {
-                        if (locationPermission.status.isGranted) viewModel.detectLocation()
-                        else locationPermission.launchPermissionRequest()
-                    }
-                )
-                2 -> MadhabStep(uiState.madhab, viewModel::setMadhab)
-                3 -> AdhanToneStep(uiState.adhanTone, viewModel::setAdhanTone)
-                4 -> DoneStep()
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = false,
+            ) { page ->
+                when (page) {
+                    0 -> LanguageStep(uiState.language, viewModel::setLanguage)
+                    1 -> LocationStep(
+                        uiState = uiState,
+                        onQueryChange = viewModel::onCitySearchQueryChange,
+                        onSelectCity = viewModel::selectCity,
+                        onDetect = {
+                            if (locationPermission.status.isGranted) viewModel.detectLocation()
+                            else locationPermission.launchPermissionRequest()
+                        }
+                    )
+                    2 -> MadhabStep(uiState.madhab, viewModel::setMadhab)
+                    3 -> AdhanToneStep(uiState.adhanTone, viewModel::setAdhanTone)
+                    4 -> DoneStep()
+                }
             }
-        }
-    }
-
-    // If permission just got granted, kick off detection.
-    LaunchedEffect(locationPermission.status.isGranted) {
-        if (locationPermission.status.isGranted && uiState.cityName.isBlank() && !uiState.isDetectingLocation) {
-            // Wait for explicit tap — avoid surprising auto-fetch before user opts in.
+            if (pagerState.currentPage in 1..3) {
+                TextButton(
+                    onClick = { viewModel.skipOnboarding(); onFinish() },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(20.dp),
+                ) { Text(strings.onboarding.skipSetup, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
         }
     }
 }

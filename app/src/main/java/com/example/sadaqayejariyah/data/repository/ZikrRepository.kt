@@ -106,8 +106,8 @@ class ZikrRepository @Inject constructor(
                     StreakEvent.None
                 }
             }
-            state.lastActiveEpochDay in (today - STREAK_RECOVERY_WINDOW_DAYS - 1) until (today - 1) && state.currentStreak > 0 -> {
-                // Missed 1-2 days: open a recovery window instead of resetting immediately.
+            state.currentStreak > 0 && state.lastActiveEpochDay < today - 1 && today <= state.lastActiveEpochDay + STREAK_RECOVERY_WINDOW_DAYS -> {
+                // Missed at least one day, but still inside the recovery window: don't reset yet.
                 streakDao.upsert(
                     state.copy(
                         recoveryDeadlineEpochDay = state.lastActiveEpochDay + STREAK_RECOVERY_WINDOW_DAYS,

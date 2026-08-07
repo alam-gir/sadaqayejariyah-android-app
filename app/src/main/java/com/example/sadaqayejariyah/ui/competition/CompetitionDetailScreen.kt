@@ -44,6 +44,7 @@ fun CompetitionDetailScreen(
     val submitResult by viewModel.submitResult.collectAsState()
     var tab by remember { mutableStateOf(0) }
     var showCorrectionSheet by remember { mutableStateOf(false) }
+    var showLeaveDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     val comp = state.competition ?: return
@@ -80,6 +81,7 @@ fun CompetitionDetailScreen(
                     onLogin = onLogin, onRegister = viewModel::register,
                     onSubmit = viewModel::submitZikr,
                     onRequestCorrection = { showCorrectionSheet = true },
+                    onLeaveCompetition = { showLeaveDialog = true },
                 )
             } else {
                 val desc = if (lang == Lang.BN) comp.descriptionBn.ifBlank { comp.descriptionEn } else comp.descriptionEn
@@ -145,6 +147,15 @@ fun CompetitionDetailScreen(
             onSubmit = { type, amount, reason -> viewModel.requestCorrection(type, amount, reason); showCorrectionSheet = false }
         )
     }
+
+    if (showLeaveDialog) {
+        AlertDialog(
+            onDismissRequest = { showLeaveDialog = false },
+            title = { Text(strings.competition.leaveCompetition) },
+            text = { Text(strings.competition.leaveCompetitionStub) },
+            confirmButton = { TextButton(onClick = { showLeaveDialog = false }) { Text(strings.common.ok) } },
+        )
+    }
 }
 
 @Composable
@@ -192,6 +203,7 @@ private fun SubmitTab(
     onRegister: () -> Unit,
     onSubmit: (Int) -> Unit,
     onRequestCorrection: () -> Unit,
+    onLeaveCompetition: () -> Unit,
 ) {
     val comp = state.competition ?: return
     val today = todayEpochDay()
@@ -256,6 +268,10 @@ private fun SubmitTab(
             Text(strings.competition.onceDailyNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(12.dp))
             DoubleConfirmSubmitForm(strings, onSubmit)
+        }
+        Spacer(Modifier.height(16.dp))
+        TextButton(onClick = onLeaveCompetition, modifier = Modifier.fillMaxWidth()) {
+            Text(strings.competition.leaveCompetition, color = MaterialTheme.colorScheme.error)
         }
     }
 }
