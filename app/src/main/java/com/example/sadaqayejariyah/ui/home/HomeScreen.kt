@@ -120,11 +120,11 @@ fun HomeScreen(
 
         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Row(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
-                DateColumn(Icons.Filled.CalendarMonth, formatGregorian(today, lang), strings.home.gregorian, Modifier.weight(1f))
+                DateColumn(Icons.Filled.CalendarMonth, formatGregorian(today, lang), Modifier.weight(1f))
                 VerticalDivider()
-                DateColumn(Icons.Filled.CalendarMonth, formatBangla(today, lang), strings.home.bangla, Modifier.weight(1f), tint = BrandGold)
+                DateColumn(Icons.Filled.CalendarMonth, formatBangla(today, lang), Modifier.weight(1f), tint = BrandGold)
                 VerticalDivider()
-                DateColumn(Icons.Filled.NightsStay, formatHijri(today, lang), strings.home.hijri, Modifier.weight(1f))
+                DateColumn(Icons.Filled.NightsStay, formatHijri(today, lang), Modifier.weight(1f))
             }
         }
 
@@ -226,12 +226,18 @@ private fun VerticalDivider() {
 }
 
 @Composable
-private fun DateColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, value: String, label: String, modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.primary) {
+private fun DateColumn(icon: androidx.compose.ui.graphics.vector.ImageVector, value: String, modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.primary) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         Spacer(Modifier.height(6.dp))
-        Text(value, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            value,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
     }
 }
 
