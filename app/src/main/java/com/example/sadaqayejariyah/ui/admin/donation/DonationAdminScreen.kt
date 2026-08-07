@@ -1,9 +1,5 @@
 package com.example.sadaqayejariyah.ui.admin.donation
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,13 +13,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.data.local.entity.DonationMethodEntity
+import com.example.sadaqayejariyah.ui.components.ImagePickerField
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,10 +26,6 @@ fun DonationAdminScreen(onBack: () -> Unit, viewModel: DonationAdminViewModel = 
     val strings = LocalAppStrings.current
     val state by viewModel.uiState.collectAsState()
     var showAddMethod by remember { mutableStateOf(false) }
-
-    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-        if (uri != null) viewModel.updateSettings(state.settings.copy(bannerImageUri = uri.toString()))
-    }
 
     Scaffold(
         topBar = {
@@ -50,18 +41,13 @@ fun DonationAdminScreen(onBack: () -> Unit, viewModel: DonationAdminViewModel = 
                 Switch(checked = state.settings.bannerEnabled, onCheckedChange = { viewModel.updateSettings(state.settings.copy(bannerEnabled = it)) })
             }
             Spacer(Modifier.height(12.dp))
-            Box(
-                modifier = Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
-                contentAlignment = Alignment.Center
-            ) {
-                if (state.settings.bannerImageUri != null) {
-                    AsyncImage(model = state.settings.bannerImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                } else {
-                    TextButton(onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                        Icon(Icons.Filled.Upload, contentDescription = null); Spacer(Modifier.width(6.dp)); Text(strings.admin.uploadImage)
-                    }
-                }
-            }
+            ImagePickerField(
+                imageUri = state.settings.bannerImageUri,
+                onImagePicked = { viewModel.updateSettings(state.settings.copy(bannerImageUri = it)) },
+                label = strings.admin.bannerImage,
+                uploadLabel = strings.admin.uploadImage,
+                aspectRatio = 21f / 9f,
+            )
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(value = state.settings.bannerTitleEn, onValueChange = { viewModel.updateSettings(state.settings.copy(bannerTitleEn = it)) }, label = { Text(strings.admin.bannerTitleEn) }, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(8.dp))

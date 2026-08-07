@@ -19,6 +19,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.core.util.todayEpochDay
 import com.example.sadaqayejariyah.data.local.entity.CompetitionEntity
+import com.example.sadaqayejariyah.ui.components.ImagePickerField
 import com.example.sadaqayejariyah.ui.components.MarkdownEditorField
 import java.time.LocalDate
 
@@ -42,6 +43,7 @@ fun CompetitionEditorScreen(
     var notesEn by remember { mutableStateOf("") }
     var allowLate by remember { mutableStateOf(false) }
     var collectiveTarget by remember { mutableStateOf("") }
+    var imageUri by remember { mutableStateOf<String?>(null) }
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
 
@@ -53,6 +55,7 @@ fun CompetitionEditorScreen(
             descriptionEn = TextFieldValue(comp.descriptionEn); prizeEn = comp.prizeEn; notesEn = comp.notesEn
             allowLate = comp.allowLateSubmissions
             collectiveTarget = if (comp.collectiveTarget > 0) comp.collectiveTarget.toString() else ""
+            imageUri = comp.imageUri
         }
     }
 
@@ -113,6 +116,13 @@ fun CompetitionEditorScreen(
                         MarkdownEditorField(value = descriptionEn, onValueChange = { descriptionEn = it }, minLines = 10)
                     }
                     2 -> {
+                        ImagePickerField(
+                            imageUri = imageUri,
+                            onImagePicked = { imageUri = it },
+                            label = strings.admin.competitionImage,
+                            uploadLabel = strings.admin.uploadImage,
+                        )
+                        Spacer(Modifier.height(14.dp))
                         OutlinedTextField(value = prizeEn, onValueChange = { prizeEn = it }, label = { Text(strings.admin.prizeReward) }, modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(value = notesEn, onValueChange = { notesEn = it }, label = { Text(strings.admin.importantNotes) }, modifier = Modifier.fillMaxWidth(), minLines = 2)
@@ -136,6 +146,7 @@ fun CompetitionEditorScreen(
                             CompetitionEntity(
                                 titleEn = titleEn, titleBn = titleBn.ifBlank { titleEn }, shortDescEn = shortDescEn, shortDescBn = shortDescEn,
                                 descriptionEn = descriptionEn.text, descriptionBn = descriptionEn.text,
+                                imageUri = imageUri,
                                 prizeEn = prizeEn, prizeBn = prizeEn, notesEn = notesEn, notesBn = notesEn,
                                 startDateEpochDay = startDate, endDateEpochDay = endDate,
                                 dailySubmissionLimit = dailyLimit, status = status, allowLateSubmissions = allowLate,
