@@ -125,6 +125,14 @@ private fun PrayerSettingsSheet(settings: PrayerSettingsUiState, viewModel: Pray
     val query by viewModel.citySearchQuery.collectAsState()
     val results by viewModel.citySearchResults.collectAsState()
     val isDetecting by viewModel.isDetecting.collectAsState()
+    var pendingLocationDetect by remember { mutableStateOf(false) }
+
+    LaunchedEffect(locationPermission.status.isGranted) {
+        if (pendingLocationDetect && locationPermission.status.isGranted) {
+            pendingLocationDetect = false
+            viewModel.detectLocation()
+        }
+    }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.padding(20.dp).padding(bottom = 32.dp)) {
@@ -154,13 +162,19 @@ private fun PrayerSettingsSheet(settings: PrayerSettingsUiState, viewModel: Pray
                 )
             }
             OutlinedButton(
-                onClick = { if (locationPermission.status.isGranted) viewModel.detectLocation() else locationPermission.launchPermissionRequest() },
+                onClick = {
+                    if (locationPermission.status.isGranted) viewModel.detectLocation()
+                    else {
+                        pendingLocationDetect = true
+                        locationPermission.launchPermissionRequest()
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             ) {
                 if (isDetecting) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                 else Icon(Icons.Filled.MyLocation, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(strings.settings.title)
+                Text(strings.onboarding.stepLocationAutoDetect)
             }
 
             Spacer(Modifier.height(20.dp))

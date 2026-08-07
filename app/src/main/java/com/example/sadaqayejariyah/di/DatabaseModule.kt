@@ -22,7 +22,11 @@ object DatabaseModule {
             appContext,
             AppDatabase::class.java,
             "sadaqaye_jariyah_db"
-        ).build()
+        )
+            // Pre-release app, no user data worth preserving yet — never crash on a
+            // schema mismatch from an old install, just rebuild the local database.
+            .fallbackToDestructiveMigration()
+            .build()
     }
 
     @Provides fun provideUserDao(db: AppDatabase): UserDao = db.userDao()

@@ -43,6 +43,15 @@ fun OnboardingScreen(
     val pagerState = rememberPagerState(pageCount = { 5 })
     val scope = rememberCoroutineScope()
     val locationPermission = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
+    var pendingLocationDetect by remember { mutableStateOf(false) }
+
+    // Permission grant/denial resolves asynchronously — fire the actual detection once granted.
+    LaunchedEffect(locationPermission.status.isGranted) {
+        if (pendingLocationDetect && locationPermission.status.isGranted) {
+            pendingLocationDetect = false
+            viewModel.detectLocation()
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -112,7 +121,10 @@ fun OnboardingScreen(
                         onSelectCity = viewModel::selectCity,
                         onDetect = {
                             if (locationPermission.status.isGranted) viewModel.detectLocation()
-                            else locationPermission.launchPermissionRequest()
+                            else {
+                                pendingLocationDetect = true
+                                locationPermission.launchPermissionRequest()
+                            }
                         }
                     )
                     2 -> MadhabStep(uiState.madhab, viewModel::setMadhab)
@@ -224,6 +236,14 @@ private fun LocationStep(
                 Spacer(Modifier.width(8.dp))
                 Text(uiState.cityName, fontWeight = FontWeight.Medium)
             }
+        }
+        if (uiState.locationDetectFailed) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                strings.onboarding.stepLocationDetectFailed,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }

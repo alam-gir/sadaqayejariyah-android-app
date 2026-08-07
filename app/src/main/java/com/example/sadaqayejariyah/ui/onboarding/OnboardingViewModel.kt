@@ -22,6 +22,7 @@ data class OnboardingUiState(
     val latitude: Double = 23.8103,
     val longitude: Double = 90.4125,
     val isDetectingLocation: Boolean = false,
+    val locationDetectFailed: Boolean = false,
     val citySearchQuery: String = "",
     val citySearchResults: List<GeoResult> = emptyList(),
     val madhab: String = "hanafi",
@@ -74,7 +75,7 @@ class OnboardingViewModel @Inject constructor(
 
     fun detectLocation() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isDetectingLocation = true)
+            _uiState.value = _uiState.value.copy(isDetectingLocation = true, locationDetectFailed = false)
             val result = LocationHelper.getCurrentLocation(context)
             if (result != null) {
                 _uiState.value = _uiState.value.copy(
@@ -85,7 +86,7 @@ class OnboardingViewModel @Inject constructor(
                     isDetectingLocation = false,
                 )
             } else {
-                _uiState.value = _uiState.value.copy(isDetectingLocation = false)
+                _uiState.value = _uiState.value.copy(isDetectingLocation = false, locationDetectFailed = true)
             }
         }
     }

@@ -26,7 +26,7 @@ import com.example.sadaqayejariyah.data.local.entity.*
         NotificationEntity::class,
         AppConfigEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
