@@ -30,6 +30,7 @@ import coil.compose.AsyncImage
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.data.local.entity.DonationMethodEntity
 import com.example.sadaqayejariyah.ui.components.EmptyState
+import com.example.sadaqayejariyah.ui.components.MosqueFallbackImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +55,7 @@ fun DonationScreen(onBack: () -> Unit, viewModel: DonationViewModel = hiltViewMo
                     if (state.settings.bannerImageUri != null) {
                         AsyncImage(model = state.settings.bannerImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {
-                        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer))
+                        MosqueFallbackImage(modifier = Modifier.fillMaxSize(), padding = 16.dp)
                     }
                     Column(modifier = Modifier.padding(16.dp).align(Alignment.BottomStart)) {
                         Icon(Icons.Filled.VolunteerActivism, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

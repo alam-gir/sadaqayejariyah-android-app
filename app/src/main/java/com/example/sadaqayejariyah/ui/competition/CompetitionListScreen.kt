@@ -1,5 +1,6 @@
 package com.example.sadaqayejariyah.ui.competition
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,6 +26,7 @@ import coil.compose.AsyncImage
 import com.example.sadaqayejariyah.core.localization.Lang
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.core.localization.LocalLang
+import com.example.sadaqayejariyah.R
 import com.example.sadaqayejariyah.core.util.todayEpochDay
 import com.example.sadaqayejariyah.data.local.entity.CompetitionEntity
 import com.example.sadaqayejariyah.data.repository.competitionStatusLabel
@@ -93,7 +96,18 @@ private fun CompetitionCard(comp: CompetitionEntity, lang: Lang, strings: com.ex
                 if (comp.imageUri != null) {
                     AsyncImage(model = comp.imageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
-                    Box(modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(BrandGreen, BrandGreenLight))))
+                    Box(
+                        modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(BrandGreen, BrandGreenLight))),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.mosque_skyline),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxWidth(0.75f).padding(16.dp),
+                            contentScale = ContentScale.Fit,
+                            alpha = 0.85f,
+                        )
+                    }
                 }
                 Box(modifier = Modifier.padding(12.dp)) {
                     when (status) {

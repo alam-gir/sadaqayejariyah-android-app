@@ -1,57 +1,65 @@
 package com.example.sadaqayejariyah.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import com.example.sadaqayejariyah.R
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Faint mosque skyline silhouette used as a decorative header background, matching the mocks. */
+/** Mosque skyline illustration used as decorative header art across Home, Profile, Tasbih, etc. */
 @Composable
 fun MosqueSkylineBackground(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-    backgroundColor: Color = MaterialTheme.colorScheme.background,
+    alpha: Float = 1f,
+    alignment: Alignment = Alignment.TopCenter,
+    contentScale: ContentScale = ContentScale.FillWidth,
 ) {
-    Canvas(modifier = modifier.fillMaxSize()) {
-        val w = size.width
-        val h = size.height
-        val baseline = h * 0.92f
+    Image(
+        painter = painterResource(R.drawable.mosque_skyline),
+        contentDescription = null,
+        modifier = modifier,
+        alignment = alignment,
+        contentScale = contentScale,
+        alpha = alpha,
+    )
+}
 
-        fun dome(cx: Float, domeW: Float, domeH: Float, minaretH: Float) {
-            // minaret
-            drawRect(color, topLeft = Offset(cx - domeW * 0.06f, baseline - minaretH), size = androidx.compose.ui.geometry.Size(domeW * 0.12f, minaretH))
-            drawCircle(color, radius = domeW * 0.09f, center = Offset(cx, baseline - minaretH))
-            // body
-            drawRect(color, topLeft = Offset(cx - domeW / 2, baseline - domeH * 0.55f), size = androidx.compose.ui.geometry.Size(domeW, domeH * 0.55f))
-            // dome
-            drawArc(
-                color = color,
-                startAngle = 180f,
-                sweepAngle = 180f,
-                useCenter = true,
-                topLeft = Offset(cx - domeW / 2, baseline - domeH),
-                size = androidx.compose.ui.geometry.Size(domeW, domeH)
-            )
-        }
-
-        dome(w * 0.20f, w * 0.16f, h * 0.5f, h * 0.15f)
-        dome(w * 0.42f, w * 0.24f, h * 0.72f, h * 0.28f)
-        dome(w * 0.66f, w * 0.20f, h * 0.58f, h * 0.20f)
-        dome(w * 0.86f, w * 0.14f, h * 0.42f, h * 0.12f)
-
-        drawLine(color, start = Offset(0f, baseline), end = Offset(w, baseline), strokeWidth = 2f)
-
-        // crescent moon (drawn as an offset circle over a background-colored circle to "cut" the crescent)
-        drawCircle(color, radius = h * 0.09f, center = Offset(w * 0.78f, h * 0.16f))
-        drawCircle(backgroundColor, radius = h * 0.075f, center = Offset(w * 0.815f, h * 0.135f))
+/**
+ * Fills an otherwise-empty image slot (a blog with no cover, a competition/donation banner
+ * before an admin uploads one) with the brand mosque illustration instead of a blank box,
+ * so no card ever looks unfinished.
+ */
+@Composable
+fun MosqueFallbackImage(
+    modifier: Modifier = Modifier,
+    backgroundColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    padding: androidx.compose.ui.unit.Dp = 14.dp,
+) {
+    Box(
+        modifier = modifier.background(backgroundColor),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.mosque_skyline),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentScale = ContentScale.Fit,
+        )
     }
 }
 

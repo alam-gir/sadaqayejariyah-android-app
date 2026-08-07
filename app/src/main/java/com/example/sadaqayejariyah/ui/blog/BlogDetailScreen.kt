@@ -25,6 +25,7 @@ import coil.compose.AsyncImage
 import com.example.sadaqayejariyah.core.localization.Lang
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.core.localization.LocalLang
+import com.example.sadaqayejariyah.ui.components.MosqueFallbackImage
 import dev.jeziellago.compose.markdowntext.MarkdownText
 
 @Composable
@@ -46,7 +47,7 @@ fun BlogDetailScreen(
                 if (post.coverImageUri != null) {
                     AsyncImage(model = post.coverImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
-                    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer))
+                    MosqueFallbackImage(modifier = Modifier.fillMaxSize(), padding = 28.dp)
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp).statusBarsPaddingCompat(),
@@ -96,8 +97,12 @@ fun BlogDetailScreen(
                             Column(
                                 modifier = Modifier.width(140.dp).clickable { onOpenBlog(related.id) }
                             ) {
-                                Box(modifier = Modifier.fillMaxWidth().height(80.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
-                                    if (related.coverImageUri != null) AsyncImage(model = related.coverImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                Box(modifier = Modifier.fillMaxWidth().height(80.dp).clip(RoundedCornerShape(12.dp))) {
+                                    if (related.coverImageUri != null) {
+                                        AsyncImage(model = related.coverImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                    } else {
+                                        MosqueFallbackImage(modifier = Modifier.fillMaxSize(), padding = 8.dp)
+                                    }
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 Text(relTitle, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 2)

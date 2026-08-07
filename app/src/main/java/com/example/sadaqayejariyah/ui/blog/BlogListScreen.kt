@@ -27,6 +27,7 @@ import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.core.localization.LocalLang
 import com.example.sadaqayejariyah.data.local.entity.BlogPostEntity
 import com.example.sadaqayejariyah.ui.components.EmptyState
+import com.example.sadaqayejariyah.ui.components.MosqueFallbackImage
 import com.example.sadaqayejariyah.ui.components.MosqueSkylineBackground
 
 @Composable
@@ -99,10 +100,12 @@ private fun BlogCard(post: BlogPostEntity, lang: Lang, strings: com.example.sada
     ) {
         Row(modifier = Modifier.padding(12.dp)) {
             Box(
-                modifier = Modifier.size(96.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                modifier = Modifier.size(96.dp).clip(RoundedCornerShape(14.dp))
             ) {
                 if (post.coverImageUri != null) {
                     AsyncImage(model = post.coverImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                } else {
+                    MosqueFallbackImage(modifier = Modifier.fillMaxSize(), padding = 10.dp)
                 }
             }
             Spacer(Modifier.width(14.dp))

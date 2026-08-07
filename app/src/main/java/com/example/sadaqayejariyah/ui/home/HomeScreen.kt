@@ -2,6 +2,7 @@ package com.example.sadaqayejariyah.ui.home
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,6 +27,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.sadaqayejariyah.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -46,6 +49,7 @@ import com.example.sadaqayejariyah.theme.BrandGreenDark
 import com.example.sadaqayejariyah.theme.BrandGreenLight
 import com.example.sadaqayejariyah.theme.StatusRunningBg
 import com.example.sadaqayejariyah.theme.StatusRunningText
+import com.example.sadaqayejariyah.ui.components.MosqueFallbackImage
 import com.example.sadaqayejariyah.ui.components.QuickActionCard
 import com.example.sadaqayejariyah.ui.components.SectionHeader
 import com.example.sadaqayejariyah.ui.components.StatusPill
@@ -352,7 +356,15 @@ private fun CompetitionBanner(competition: CompetitionEntity, strings: AppString
         if (competition.imageUri != null) {
             AsyncImage(model = competition.imageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
-            Box(modifier = Modifier.fillMaxSize().background(Brush.linearGradient(listOf(BrandGreen, BrandGreenLight))))
+            Box(modifier = Modifier.fillMaxSize().background(Brush.linearGradient(listOf(BrandGreen, BrandGreenLight))), contentAlignment = Alignment.Center) {
+                Image(
+                    painter = painterResource(R.drawable.mosque_skyline),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxWidth(0.85f).padding(20.dp),
+                    contentScale = ContentScale.Fit,
+                    alpha = 0.85f,
+                )
+            }
         }
         Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.15f)))))
         Column(modifier = Modifier.padding(16.dp)) {
@@ -373,10 +385,11 @@ private fun RecentBlogCard(blog: BlogPostEntity, lang: Lang, onClick: () -> Unit
                 .fillMaxWidth()
                 .height(90.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
             if (blog.coverImageUri != null) {
                 AsyncImage(model = blog.coverImageUri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            } else {
+                MosqueFallbackImage(modifier = Modifier.fillMaxSize(), padding = 8.dp)
             }
         }
         Spacer(Modifier.height(6.dp))
