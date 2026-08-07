@@ -76,7 +76,20 @@ private object Routes {
     const val ADMIN_APPCONFIG = "admin_appconfig"
 }
 
-private val mainTabRoutes = setOf(Routes.HOME, Routes.TASBIH_LIST, Routes.COMPETITION_LIST, Routes.BLOG_LIST, Routes.PROFILE)
+/** Only these are true full-screen flows with no bottom bar — every other screen keeps it,
+ * so Home (and every other tab) is always one tap away no matter how deep you've navigated. */
+private val routesWithoutBottomBar = setOf(Routes.ONBOARDING, Routes.LOGIN)
+
+private fun mainTabFor(route: String?): MainTab = when (route) {
+    Routes.TASBIH_LIST, Routes.TASBIH_COUNTER, Routes.TASBIH_INSIGHTS -> MainTab.TASBIH
+    Routes.COMPETITION_LIST, Routes.COMPETITION_DETAIL, Routes.COMPETITION_LEADERBOARD -> MainTab.COMPETITION
+    Routes.BLOG_LIST, Routes.BLOG_DETAIL -> MainTab.BLOGS
+    Routes.PROFILE, Routes.SETTINGS,
+    Routes.ADMIN_DASHBOARD, Routes.ADMIN_COMPETITIONS, Routes.ADMIN_COMPETITION_EDITOR, Routes.ADMIN_COMPETITION_MANAGE,
+    Routes.ADMIN_BLOGS, Routes.ADMIN_BLOG_EDITOR, Routes.ADMIN_DONATIONS, Routes.ADMIN_USERS, Routes.ADMIN_USER_DETAIL,
+    Routes.ADMIN_ANALYTICS, Routes.ADMIN_APPCONFIG -> MainTab.PROFILE
+    else -> MainTab.HOME
+}
 
 @Composable
 fun MainNavigation(startDestination: String = "onboarding") {
@@ -88,15 +101,8 @@ fun MainNavigation(startDestination: String = "onboarding") {
     Scaffold(
         modifier = Modifier.safeDrawingPadding(),
         bottomBar = {
-            if (currentRoute in mainTabRoutes) {
-                val current = when (currentRoute) {
-                    Routes.TASBIH_LIST -> MainTab.TASBIH
-                    Routes.COMPETITION_LIST -> MainTab.COMPETITION
-                    Routes.BLOG_LIST -> MainTab.BLOGS
-                    Routes.PROFILE -> MainTab.PROFILE
-                    else -> MainTab.HOME
-                }
-                AppBottomNavBar(current = current) { tab ->
+            if (currentRoute != null && currentRoute !in routesWithoutBottomBar) {
+                AppBottomNavBar(current = mainTabFor(currentRoute)) { tab ->
                     val route = when (tab) {
                         MainTab.HOME -> Routes.HOME
                         MainTab.TASBIH -> Routes.TASBIH_LIST
