@@ -103,17 +103,28 @@ fun MainNavigation(startDestination: String = "onboarding") {
         bottomBar = {
             if (currentRoute != null && currentRoute !in routesWithoutBottomBar) {
                 AppBottomNavBar(current = mainTabFor(currentRoute)) { tab ->
-                    val route = when (tab) {
-                        MainTab.HOME -> Routes.HOME
-                        MainTab.TASBIH -> Routes.TASBIH_LIST
-                        MainTab.COMPETITION -> Routes.COMPETITION_LIST
-                        MainTab.BLOGS -> Routes.BLOG_LIST
-                        MainTab.PROFILE -> Routes.PROFILE
-                    }
-                    navController.navigate(route) {
-                        popUpTo(Routes.HOME) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+                    if (tab == MainTab.HOME) {
+                        // Home is also the popUpTo anchor other tabs pop back to, so re-tapping it
+                        // with that same pattern is a same-destination no-op and leaves whatever
+                        // screen (Qibla, a competition, a blog, ...) on top untouched. Clearing the
+                        // whole graph guarantees this always lands on a clean Home screen.
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    } else {
+                        val route = when (tab) {
+                            MainTab.TASBIH -> Routes.TASBIH_LIST
+                            MainTab.COMPETITION -> Routes.COMPETITION_LIST
+                            MainTab.BLOGS -> Routes.BLOG_LIST
+                            MainTab.PROFILE -> Routes.PROFILE
+                            MainTab.HOME -> Routes.HOME
+                        }
+                        navController.navigate(route) {
+                            popUpTo(Routes.HOME) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 }
             }
