@@ -7,6 +7,8 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
@@ -23,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -79,7 +82,7 @@ fun QiblaCompassScreen(viewModel: QiblaViewModel = hiltViewModel()) {
     val isFacingQibla = needleRotation < 3 || needleRotation > 357
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -107,6 +110,8 @@ fun QiblaCompassScreen(viewModel: QiblaViewModel = hiltViewModel()) {
             Spacer(Modifier.height(24.dp))
             Text(strings.qibla.instructions, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        Spacer(Modifier.height(32.dp))
+        AppFooter()
     }
 }
 

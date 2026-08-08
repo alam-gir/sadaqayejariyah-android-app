@@ -57,6 +57,7 @@ import com.example.sadaqayejariyah.theme.BrandGreenDark
 import com.example.sadaqayejariyah.theme.BrandGreenLight
 import com.example.sadaqayejariyah.theme.StatusRunningBg
 import com.example.sadaqayejariyah.theme.StatusRunningText
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.example.sadaqayejariyah.ui.components.MosqueFallbackImage
 import com.example.sadaqayejariyah.ui.components.QuickActionCard
 import com.example.sadaqayejariyah.ui.components.SectionHeader
@@ -233,6 +234,8 @@ fun HomeScreen(
             }
         }
 
+        Spacer(Modifier.height(24.dp))
+        AppFooter()
         Spacer(Modifier.height(24.dp))
     }
 }

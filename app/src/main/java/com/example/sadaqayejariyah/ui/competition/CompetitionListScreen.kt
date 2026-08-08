@@ -33,6 +33,7 @@ import com.example.sadaqayejariyah.theme.StatusEndedBg
 import com.example.sadaqayejariyah.theme.StatusEndedText
 import com.example.sadaqayejariyah.theme.StatusRunningBg
 import com.example.sadaqayejariyah.theme.StatusRunningText
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.example.sadaqayejariyah.ui.components.EmptyState
 import com.example.sadaqayejariyah.ui.components.StatusPill
 
@@ -73,6 +74,10 @@ fun CompetitionListScreen(
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 items(state.items, key = { it.id }) { comp ->
                     CompetitionCard(comp, lang, strings, onClick = { onOpenCompetition(comp.id) })
+                }
+                item {
+                    Spacer(Modifier.height(12.dp))
+                    AppFooter()
                 }
                 item { Spacer(Modifier.height(80.dp)) }
             }

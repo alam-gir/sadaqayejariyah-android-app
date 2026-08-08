@@ -6,8 +6,10 @@ import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.ArrowBack
@@ -29,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.data.local.entity.DonationMethodEntity
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.example.sadaqayejariyah.ui.components.EmptyState
 import com.example.sadaqayejariyah.ui.components.MosqueFallbackImage
 
@@ -49,7 +52,7 @@ fun DonationScreen(onBack: () -> Unit, viewModel: DonationViewModel = hiltViewMo
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize().padding(20.dp)) {
+        Column(modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
             if (state.settings.bannerEnabled) {
                 Box(modifier = Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(20.dp))) {
                     if (state.settings.bannerImageUri != null) {
@@ -77,6 +80,8 @@ fun DonationScreen(onBack: () -> Unit, viewModel: DonationViewModel = hiltViewMo
                     Spacer(Modifier.height(12.dp))
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            AppFooter()
         }
     }
 }

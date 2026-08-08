@@ -27,6 +27,7 @@ import com.example.sadaqayejariyah.core.localization.Lang
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.core.localization.LocalLang
 import com.example.sadaqayejariyah.data.local.entity.NotificationEntity
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.example.sadaqayejariyah.ui.components.EmptyState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,12 +47,19 @@ fun NotificationCenterScreen(onBack: () -> Unit, viewModel: NotificationCenterVi
         }
     ) { padding ->
         if (notifications.isEmpty()) {
-            Box(modifier = Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                EmptyState(icon = Icons.Filled.Notifications, message = strings.notifications.empty)
+            Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    EmptyState(icon = Icons.Filled.Notifications, message = strings.notifications.empty)
+                }
+                AppFooter()
             }
         } else {
             LazyColumn(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(notifications, key = { it.id }) { n -> NotificationRow(n, lang, onClick = { viewModel.markRead(n.id) }) }
+                item {
+                    Spacer(Modifier.height(4.dp))
+                    AppFooter()
+                }
             }
         }
     }

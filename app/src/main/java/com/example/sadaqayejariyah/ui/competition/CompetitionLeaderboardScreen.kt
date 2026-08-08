@@ -20,6 +20,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.data.repository.LeaderboardPeriod
 import com.example.sadaqayejariyah.theme.BrandGold
+import com.example.sadaqayejariyah.ui.components.AppFooter
 
 @Composable
 fun CompetitionLeaderboardPreview(competitionId: Long, viewModel: CompetitionLeaderboardViewModel = hiltViewModel()) {
@@ -61,6 +62,11 @@ fun CompetitionLeaderboardScreen(onBack: () -> Unit, viewModel: CompetitionLeade
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(state.entries) { entry -> LeaderboardRowView(entry) }
+                    item {
+                        Spacer(Modifier.height(12.dp))
+                        AppFooter()
+                        Spacer(Modifier.height(24.dp))
+                    }
                 }
             }
         }

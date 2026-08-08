@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.ui.components.ActivityHeatmap
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.example.sadaqayejariyah.ui.components.SimpleBarChart
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,6 +56,8 @@ fun TasbihInsightsScreen(onBack: () -> Unit, viewModel: TasbihInsightsViewModel 
                     )
                 }
             }
+            Spacer(Modifier.height(24.dp))
+            AppFooter()
         }
     }
 }

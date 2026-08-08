@@ -24,6 +24,7 @@ import com.example.sadaqayejariyah.core.localization.LocalLang
 import com.example.sadaqayejariyah.data.local.entity.ZikrItem
 import com.example.sadaqayejariyah.theme.BrandAmber
 import com.example.sadaqayejariyah.theme.StreakFlame
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.example.sadaqayejariyah.ui.components.MosqueSkylineBackground
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -94,6 +95,10 @@ fun TasbihListScreen(
                 items(state.rows, key = { it.item.id }) { row ->
                     ZikrRow(row, lang, onClick = { onOpenZikr(row.item.id) })
                     Spacer(Modifier.height(12.dp))
+                }
+                item {
+                    Spacer(Modifier.height(12.dp))
+                    AppFooter()
                 }
                 item { Spacer(Modifier.height(80.dp)) }
             }

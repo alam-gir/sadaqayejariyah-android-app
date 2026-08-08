@@ -26,6 +26,7 @@ import com.example.sadaqayejariyah.core.util.todayEpochDay
 import com.example.sadaqayejariyah.data.repository.LeaderboardPeriod
 import com.example.sadaqayejariyah.data.repository.SubmitResult
 import com.example.sadaqayejariyah.data.repository.competitionStatusLabel
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import dev.jeziellago.compose.markdowntext.MarkdownText
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -137,7 +138,9 @@ fun CompetitionDetailScreen(
                 CompetitionLeaderboardPreview(competitionId = viewModel.competitionId)
             }
 
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(24.dp))
+            AppFooter()
+            Spacer(Modifier.height(24.dp))
         }
     }
 

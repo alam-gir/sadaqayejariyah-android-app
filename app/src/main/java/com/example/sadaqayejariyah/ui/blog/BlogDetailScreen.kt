@@ -25,6 +25,7 @@ import coil.compose.AsyncImage
 import com.example.sadaqayejariyah.core.localization.Lang
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.core.localization.LocalLang
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.example.sadaqayejariyah.ui.components.MosqueFallbackImage
 import dev.jeziellago.compose.markdowntext.MarkdownText
 
@@ -110,7 +111,9 @@ fun BlogDetailScreen(
                         }
                     }
                 }
-                Spacer(Modifier.height(40.dp))
+                Spacer(Modifier.height(24.dp))
+                AppFooter()
+                Spacer(Modifier.height(24.dp))
             }
         }
     }

@@ -3,9 +3,11 @@ package com.example.sadaqayejariyah.ui.tasbih
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -24,6 +26,7 @@ import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.core.localization.LocalLang
 import com.example.sadaqayejariyah.core.util.VibrationHelper
 import com.example.sadaqayejariyah.data.repository.StreakEvent
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.example.sadaqayejariyah.ui.components.MosqueSkylineBackground
 
 @Composable
@@ -59,7 +62,7 @@ fun TasbihCounterScreen(
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             MosqueSkylineBackground(modifier = Modifier.fillMaxWidth().height(160.dp))
-            Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 Spacer(Modifier.height(12.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     RoundIconButton(Icons.Filled.ArrowBack, onBack)
@@ -154,6 +157,8 @@ fun TasbihCounterScreen(
                         }
                     }
                 }
+                Spacer(Modifier.height(24.dp))
+                AppFooter()
                 Spacer(Modifier.height(24.dp))
             }
         }

@@ -21,6 +21,15 @@ data class AppStrings(
     val admin: AdminStrings,
     val notifications: NotificationStrings,
     val nav: NavStrings,
+    val footer: FooterStrings,
+)
+
+data class FooterStrings(
+    val taglinePrefix: String,
+    val orgName: String,
+    val website: String,
+    val facebookLabel: String,
+    val copyright: String,
 )
 
 data class NavStrings(
@@ -704,6 +713,13 @@ val EnStrings = AppStrings(
         newBlogPost = "New Blog Post", forceUpdateTitle = "Update required",
         forceUpdateDesc = "A new version of the app is available. Please update to continue.",
         updateNow = "Update Now"
+    ),
+    footer = FooterStrings(
+        taglinePrefix = "An Application of",
+        orgName = "Sadaqaye Jariyah Foundation.",
+        website = "www.sadaqayejariyah.org",
+        facebookLabel = "Facebook",
+        copyright = "Sadaqaye Jariyah Foundation. All rights reserved."
     )
 )
 
@@ -931,6 +947,13 @@ val BnStrings = AppStrings(
         newBlogPost = "নতুন ব্লগ পোস্ট", forceUpdateTitle = "হালনাগাদ প্রয়োজন",
         forceUpdateDesc = "অ্যাপের একটি নতুন সংস্করণ উপলব্ধ। চালিয়ে যেতে হালনাগাদ করুন।",
         updateNow = "এখনই হালনাগাদ করুন"
+    ),
+    footer = FooterStrings(
+        taglinePrefix = "",
+        orgName = "সাদাকায়ে জারিয়ার অ্যাপ্লিকেশন",
+        website = "www.sadaqayejariyah.org",
+        facebookLabel = "ফেসবুক",
+        copyright = "সাদাকায়ে জারিয়ার ফাউন্ডেশন। সর্বস্বত্ব সংরক্ষিত।"
     )
 )
 

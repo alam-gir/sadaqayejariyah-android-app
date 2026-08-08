@@ -28,6 +28,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.data.repository.CalculationMethodOptions
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.batoulapps.adhan.Prayer
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -80,6 +81,8 @@ fun PrayerTimesScreen(
                     }
                 }
             }
+            Spacer(Modifier.height(24.dp))
+            AppFooter()
         }
     }
 

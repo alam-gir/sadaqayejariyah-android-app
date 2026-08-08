@@ -17,6 +17,7 @@ import com.example.sadaqayejariyah.BuildConfigInfo
 import com.example.sadaqayejariyah.core.localization.Lang
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.data.repository.ThemeMode
+import com.example.sadaqayejariyah.ui.components.AppFooter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,7 +81,9 @@ fun SettingsScreen(
                     InfoRowText(strings.settings.contactUs, "")
                 }
             }
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(24.dp))
+            AppFooter()
+            Spacer(Modifier.height(24.dp))
         }
     }
 }

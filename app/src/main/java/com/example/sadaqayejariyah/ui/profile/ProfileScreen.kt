@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.example.sadaqayejariyah.ui.components.MosqueSkylineBackground
 import com.example.sadaqayejariyah.ui.components.UserAvatar
 
@@ -129,6 +130,8 @@ fun ProfileScreen(
                     }
                 }
             }
+            Spacer(Modifier.height(24.dp))
+            AppFooter(modifier = Modifier.padding(horizontal = 20.dp))
             Spacer(Modifier.height(90.dp))
         }
     }

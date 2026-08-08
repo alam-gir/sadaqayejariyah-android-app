@@ -26,6 +26,7 @@ import com.example.sadaqayejariyah.core.localization.Lang
 import com.example.sadaqayejariyah.core.localization.LocalAppStrings
 import com.example.sadaqayejariyah.core.localization.LocalLang
 import com.example.sadaqayejariyah.data.local.entity.BlogPostEntity
+import com.example.sadaqayejariyah.ui.components.AppFooter
 import com.example.sadaqayejariyah.ui.components.EmptyState
 import com.example.sadaqayejariyah.ui.components.MosqueFallbackImage
 import com.example.sadaqayejariyah.ui.components.MosqueSkylineBackground
@@ -82,6 +83,9 @@ fun BlogListScreen(
                 items(state.posts, key = { it.id }) { post ->
                     BlogCard(post, lang, strings, onClick = { onOpenBlog(post.id) })
                     Spacer(Modifier.height(14.dp))
+                }
+                item {
+                    AppFooter(modifier = Modifier.padding(horizontal = 20.dp))
                 }
                 item { Spacer(Modifier.height(80.dp)) }
             }
