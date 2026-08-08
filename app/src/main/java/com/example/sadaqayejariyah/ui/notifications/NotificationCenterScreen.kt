@@ -32,7 +32,11 @@ import com.example.sadaqayejariyah.ui.components.EmptyState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NotificationCenterScreen(onBack: () -> Unit, viewModel: NotificationCenterViewModel = hiltViewModel()) {
+fun NotificationCenterScreen(
+    onBack: () -> Unit,
+    onOpenDeepLink: (String) -> Unit = {},
+    viewModel: NotificationCenterViewModel = hiltViewModel(),
+) {
     val strings = LocalAppStrings.current
     val lang = LocalLang.current
     val notifications by viewModel.notifications.collectAsState()
@@ -55,7 +59,12 @@ fun NotificationCenterScreen(onBack: () -> Unit, viewModel: NotificationCenterVi
             }
         } else {
             LazyColumn(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(notifications, key = { it.id }) { n -> NotificationRow(n, lang, onClick = { viewModel.markRead(n.id) }) }
+                items(notifications, key = { it.id }) { n ->
+                    NotificationRow(n, lang, onClick = {
+                        viewModel.markRead(n.id)
+                        n.deepLink?.let(onOpenDeepLink)
+                    })
+                }
                 item {
                     Spacer(Modifier.height(4.dp))
                     AppFooter()

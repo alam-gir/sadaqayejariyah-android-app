@@ -228,7 +228,10 @@ fun MainNavigation(startDestination: String = "onboarding") {
                 DonationScreen(onBack = { navController.popBackStack() })
             }
             composable(Routes.NOTIFICATIONS) {
-                NotificationCenterScreen(onBack = { navController.popBackStack() })
+                NotificationCenterScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenDeepLink = { route -> navController.navigate(route) },
+                )
             }
 
             // --- Admin ---
