@@ -1,6 +1,8 @@
+# ── Android / Gradle build output & IDE state ──────────────────────────────
 *.iml
 .gradle
 /local.properties
+local.properties
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
@@ -9,7 +11,36 @@
 /.idea/assetWizardSettings.xml
 .DS_Store
 /build
+**/build/
 /captures
 .externalNativeBuild
 .cxx
-local.properties
+
+# Kotlin daemon/compiler scratch state — regenerated on every build, not source.
+.kotlin/
+
+# ── Release signing — never commit the real keystore or its passwords.
+# keystore.properties.example is the template that IS committed. ─────────────
+/app/keystore/release.jks
+/keystore.properties
+*.jks
+*.keystore
+
+# ── Secrets: env files, service-account/private keys ───────────────────────
+# google-services.json IS committed on purpose — its api_key is a public
+# client identifier restricted by package name + SHA fingerprint, not a
+# secret (see Firebase's own docs). Service-account JSON keys are a real
+# secret and must never be committed, wherever they end up named/placed.
+.env
+*.env
+/backend/.env
+service-account*.json
+*firebase-adminsdk*.json
+serviceAccountKey.json
+*.pem
+*.p12
+
+# ── Backend (Node) ──────────────────────────────────────────────────────────
+/backend/node_modules/
+/backend/coverage/
+*.log

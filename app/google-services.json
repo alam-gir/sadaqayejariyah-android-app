@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "744041904825",
+    "project_id": "sadaqaye-jariyah-android-app",
+    "storage_bucket": "sadaqaye-jariyah-android-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:744041904825:android:758e25fb2edc2892b8f968",
+        "android_client_info": {
+          "package_name": "com.sadaqayejariyah.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDtehNFY_Jls-a-gv0XTTOTPho81oyUP2U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

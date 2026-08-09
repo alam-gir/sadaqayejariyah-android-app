@@ -1,0 +1,59 @@
+services:
+  sadaqaye-jariyah-android-db:
+    container_name: sadaqaye-jariyah-android-db
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sadaqaye}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-sadaqaye_jariyah}
+    volumes:
+      - sadaqaye-jariyah-android-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sadaqaye} -d ${POSTGRES_DB:-sadaqaye_jariyah}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    # Not published to the host by default — only the app container needs
+    # to reach Postgres. Uncomment for local debugging with a DB client:
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+    networks:
+      - sadaqaye-jariyah-android-net
+
+  sadaqaye-jariyah-android-app:
+    container_name: sadaqaye-jariyah-android-app
+    image: alamgirh/sadaqaye-jariyah-android-app-backend:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Overrides whatever host/port a developer put in .env's DATABASE_URL,
+      # so the app always talks to the db service by its Compose service
+      # name rather than localhost.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sadaqaye}:${POSTGRES_PASSWORD}@sadaqaye-jariyah-android-db:5432/${POSTGRES_DB:-sadaqaye_jariyah}?schema=public
+    depends_on:
+      sadaqaye-jariyah-android-db:
+        condition: service_healthy
+    ports:
+      # Host-side port is configurable — this VPS runs many other
+      # containers, so set APP_HOST_PORT in .env if 3000 is already taken.
+      - "127.0.0.1:${APP_HOST_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health', r => { console.log('STATUS', r.statusCode); process.exit(r.statusCode === 200 ? 0 : 1); }).on('error', e => { console.error('ERR', e.message); process.exit(1); })"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - sadaqaye-jariyah-android-net
+
+volumes:
+  sadaqaye-jariyah-android-pgdata:
+    name: sadaqaye-jariyah-android-pgdata
+
+networks:
+  sadaqaye-jariyah-android-net:
+    name: sadaqaye-jariyah-android-net
+    driver: bridge
